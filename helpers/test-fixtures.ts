@@ -15,8 +15,8 @@ export const test = base.extend<TestFixtures>({
 
     if (!productsInitialized) {
       await setAvailableProducts(request, {
-        firstQuery: 'TV 65',
-        secondQuery: 'Monitor TCL',
+        firstQuery: 'Monitor',
+        secondQuery: 'Lava e Seca TCL',
         zipCode: '02988070',
       }).catch((err: Error) => {
         console.warn('[test-fixtures] setAvailableProducts skipped:', err.message);

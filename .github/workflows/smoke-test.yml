@@ -23,29 +23,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [desktop, mobile]
+        project: [desktop-chrome, mobile-safari]
 
     env:
+      TEST_ENV: production
       USER_EMAIL_CORRECT: ${{ secrets.USER_EMAIL_CORRECT }}
       USER_PASSWORD_CORRECT: ${{ secrets.USER_PASSWORD_CORRECT }}
       VTEX_WORKSPACE: ${{ secrets.VTEX_WORKSPACE }}
       VTEX_AUTH_COOKIE: ${{ secrets.VTEX_AUTH_COOKIE }}
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
-
+      - run: npm ci
+      - run: npx playwright install --with-deps
       - name: Run Playwright Smoke
-        run: npm run test:smoke:${{ matrix.target }}
+        run: npx playwright test --project=${{ matrix.project }} --grep "@smoke"

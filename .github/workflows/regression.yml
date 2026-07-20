@@ -22,9 +22,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [desktop, mobile]
+        project: [desktop-chrome, mobile-safari]
 
     env:
+      TEST_ENV: production
       USER_EMAIL_CORRECT: ${{ secrets.USER_EMAIL_CORRECT }}
       USER_PASSWORD_CORRECT: ${{ secrets.USER_PASSWORD_CORRECT }}
       VTEX_WORKSPACE: ${{ secrets.VTEX_WORKSPACE }}
@@ -39,30 +40,22 @@ jobs:
           cache: npm
 
       - run: npm ci
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
-
-      - run: npm install -g allure-commandline --save-dev
+      - run: npx playwright install --with-deps
 
       - name: Run Playwright Regression
-        run: npm run test:regression:${{ matrix.target }}
+        run: npx playwright test --project=${{ matrix.project }} --grep "@regression"
         continue-on-error: true
 
       - name: Generate Allure report
         if: always()
         run: npm run allure:generate
 
-      - name: Rename report folder
-        if: always()
-        run: mv allure-report allure-${{ matrix.target }}
-
       - name: Upload Allure artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: allure-${{ matrix.target }}
-          path: allure-${{ matrix.target }}
+          name: allure-${{ matrix.project }}
+          path: allure-report
 
   deploy:
     runs-on: ubuntu-latest
@@ -79,12 +72,10 @@ jobs:
 
       - name: Prepare public folder
         run: |
-          mkdir public
-          mv reports/allure-desktop public/desktop || true
-          mv reports/allure-mobile public/mobile || true
-
-      - name: Add .nojekyll
-        run: touch public/.nojekyll
+          mkdir -p public
+          mv reports/allure-desktop-chrome public/desktop || true
+          mv reports/allure-mobile-safari public/mobile || true
+          touch public/.nojekyll
 
       - name: Deploy to gh-pages
         uses: JamesIves/github-pages-deploy-action@v4

@@ -1,0 +1,68 @@
+name: '🧪 Playwright CI'
+
+on:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      ['tests/**', 'pages/**', 'helpers/**', 'config/**', 'playwright.config.ts', 'package.json']
+
+env:
+  TEST_ENV: qa
+  VTEX_AUTH_COOKIE: ${{ secrets.VTEX_AUTH_COOKIE_QA }}
+  USER_EMAIL_CORRECT: ${{ secrets.USER_EMAIL_CORRECT }}
+  USER_PASSWORD_CORRECT: ${{ secrets.USER_PASSWORD_CORRECT }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Check for test.only
+        run: |
+          if grep -RIn --include='*.ts' -E 'test\.only' tests/; then
+            echo "❌ Found test.only in tests/"
+            exit 1
+          fi
+
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop-chrome, mobile-safari, mobile-chrome]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps
+
+      - name: Run Playwright Tests
+        run: |
+          npx playwright test \
+            --project=${{ matrix.project }} \
+            --grep "@regression|@smoke"
+
+      - name: Upload Allure Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.project }}
+          path: allure-results/
+
+      - name: Upload Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: playwright-report/

@@ -96,7 +96,7 @@ export class CartPage extends BasePage {
     const diff = targetQty - current;
     for (let i = 0; i < diff; i++) {
       await row.locator('a.item-quantity-change-increment').click({ force: true });
-      await this.page.waitForTimeout(500);
+      await expect(input).not.toHaveValue(String(current + i), { timeout: 10_000 });
     }
   }
 
@@ -108,7 +108,7 @@ export class CartPage extends BasePage {
     const diff = current - targetQty;
     for (let i = 0; i < diff; i++) {
       await row.locator('a.item-quantity-change-decrement').click({ force: true });
-      await this.page.waitForTimeout(500);
+      await expect(input).not.toHaveValue(String(current - i), { timeout: 10_000 });
     }
   }
 
