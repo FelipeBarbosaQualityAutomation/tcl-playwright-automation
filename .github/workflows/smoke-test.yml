@@ -1,0 +1,51 @@
+name: Playwright Smoke Test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-tests
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [desktop, mobile]
+
+    env:
+      USER_EMAIL_CORRECT: ${{ secrets.USER_EMAIL_CORRECT }}
+      USER_PASSWORD_CORRECT: ${{ secrets.USER_PASSWORD_CORRECT }}
+      VTEX_WORKSPACE: ${{ secrets.VTEX_WORKSPACE }}
+      VTEX_AUTH_COOKIE: ${{ secrets.VTEX_AUTH_COOKIE }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright Smoke
+        run: npm run test:smoke:${{ matrix.target }}

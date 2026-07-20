@@ -1,4 +1,10 @@
 node_modules
-cypress.env.json
-cypress/screenshots
-downloads/
+.env
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Allure Report
+allure-results/
+allure-report/
