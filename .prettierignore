@@ -4,5 +4,5 @@ dist
 reports
 test-results
 playwright-report
-allure-results
-allure-report
+blob-report
+.playwright
