@@ -33,7 +33,7 @@ class CheckoutPage {
   }
 
   loc(selector) {
-    return this.page.locator(selector).first();
+    return this.page.locator(`${selector} >> visible=true`).first();
   }
 
   async typeClientPreEmailProfile(clientPreEmail) {
