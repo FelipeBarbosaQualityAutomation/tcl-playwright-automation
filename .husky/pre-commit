@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+set -e
+
+# Bloqueio de commit na main
+BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '')"
+if [ "$BRANCH" = "main" ]; then
+  echo "commit bloqueado na branch 'main'. Crie uma feature branch e abra PR."
+  exit 1
+fi
+
+# Lint apenas nos arquivos staged
+npx --no lint-staged

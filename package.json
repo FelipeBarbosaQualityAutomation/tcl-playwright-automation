@@ -1,0 +1,55 @@
+{
+  "name": "new-template-cypress",
+  "version": "1.0.0",
+  "description": "Porjeto Template Cypress",
+  "main": "cypress.config.js",
+  "engines": {
+    "node": ">=18.18"
+  },
+  "scripts": {
+    "test:desktop": "npx cypress run --browser chrome --config viewportWidth=1920,viewportHeight=1080 --spec \"cypress/e2e/ui_tests/**/**\"",
+    "test:mobile": "npx cypress run --browser chrome --config viewportWidth=414,viewportHeight=736 --spec \"cypress/e2e/ui_tests/**/**\"",
+    "lint": "eslint . --ext .js,.ts",
+    "lint:fix": "eslint . --ext .js,.ts --fix",
+    "format": "prettier --ignore-path .prettierignore --write .",
+    "format:check": "prettier --ignore-path .prettierignore --check .",
+    "lint:ci": "eslint . --ext .js,.ts -f json -o reports/eslint/eslint-report.json || true",
+    "lint:ci:strict": "eslint . --ext .js,.ts -f json -o reports/eslint/eslint-report.json",
+    "prepare": "husky",
+    "commit": "cz"
+  },
+  "lint-staged": {
+    "**/*.{js,ts,tsx}": [
+      "eslint --max-warnings=0",
+      "prettier --write"
+    ],
+    "**/*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
+    "@eslint/js": "^9.33.0",
+    "@faker-js/faker": "^9.4.0",
+    "@shelex/cypress-allure-plugin": "^2.40.2",
+    "commitizen": "^4.3.1",
+    "cz-conventional-changelog": "^3.3.0",
+    "eslint": "^9.33.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-cypress": "^5.1.1",
+    "eslint-plugin-eslint-comments": "^3.2.0",
+    "eslint-plugin-sonarjs": "^3.0.4",
+    "globals": "^16.3.0",
+    "husky": "^9.1.7",
+    "jsonc-eslint-parser": "^2.4.0",
+    "lint-staged": "^15.5.2",
+    "mocha-allure-reporter": "^1.4.0",
+    "prettier": "^3.6.2"
+  },
+  "dependencies": {
+    "cypress": "14.0.1",
+    "cypress-plugin-xhr-toggle": "^1.2.1",
+    "faker-br": "^0.4.1"
+  }
+}

@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+set -e
+
+BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '')"
+if [ "$BRANCH" = "main" ]; then
+  echo "push bloqueado na branch 'main'. Abra PR a partir de uma feature branch."
+  exit 1
+fi

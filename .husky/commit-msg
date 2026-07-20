@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+set -e
+
+MSG_FILE="$1"
+if [ -z "$MSG_FILE" ] || [ ! -f "$MSG_FILE" ]; then
+  # Fallback para quando o Git não injeta $1 (comum em alguns shells no Windows)
+  MSG_FILE="$(git rev-parse --git-dir)/COMMIT_EDITMSG"
+fi
+
+# Linta a mensagem do commit
+npx commitlint --edit "$MSG_FILE"
