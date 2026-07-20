@@ -46,10 +46,15 @@ class CartPage {
     return this.testInfo?.project?.use?.environment || process.env.ENVIRONMENT || 'desktop';
   }
 
+  /** Cypress-like first visible match (VTEX checkout often duplicates desktop/mobile markup). */
+  loc(selector) {
+    return this.page.locator(`${selector} >> visible=true`).first();
+  }
+
   async accessCartPage() {
     await this.page.goto('/checkout/#/cart');
     await this.page.waitForTimeout(5000);
-    await this.page.locator(CART_PAGE.CART_ITEMS).waitFor({ state: 'attached' });
+    await this.loc(CART_PAGE.CART_ITEMS).waitFor({ state: 'attached' });
   }
 
   async accessCartPageWithProduct(sku, quantity = 1) {
@@ -66,20 +71,20 @@ class CartPage {
   }
 
   async clickBtnCalculateShipping() {
-    await this.page.locator(CART_PAGE.SHIPPING.CALCULATE_BUTTON).click({ force: true });
+    await this.loc(CART_PAGE.SHIPPING.CALCULATE_BUTTON).click({ force: true });
   }
 
   async clickBtnCartToOrder() {
     await this.page.waitForTimeout(5000);
-    await this.page.locator(CART_PAGE.CHECKOUT_BUTTON).click({ force: true });
+    await this.loc(CART_PAGE.CHECKOUT_BUTTON).click({ force: true });
   }
 
   async clickBtnBackButton() {
-    await this.page.locator(CART_PAGE.HOME_BACK_BUTTON).click({ force: true });
+    await this.loc(CART_PAGE.HOME_BACK_BUTTON).click({ force: true });
   }
 
   async clickBtnCartToOrderForm() {
-    const button = this.page.locator(CART_PAGE.CHECKOUT_BUTTON_FORM);
+    const button = this.loc(CART_PAGE.CHECKOUT_BUTTON_FORM);
     if (this.environment === 'mobile') {
       await button.scrollIntoViewIfNeeded();
     }
@@ -88,11 +93,11 @@ class CartPage {
 
   async clickBtnReturnToCart() {
     await this.page.waitForTimeout(5000);
-    await this.page.locator(CART_PAGE.RETURN_TO_CART).click({ force: true });
+    await this.loc(CART_PAGE.RETURN_TO_CART).click({ force: true });
   }
 
   async validateProductInCartBySku(sku, status) {
-    const item = this.page.locator(CART_PAGE.CART_ITEM_BY_SKU(sku));
+    const item = this.loc(CART_PAGE.CART_ITEM_BY_SKU(sku));
     if (status === 'visible') {
       await item.waitFor({ state: 'visible' });
       return;
@@ -105,27 +110,28 @@ class CartPage {
   }
 
   async validateCartEmpty() {
-    await this.page.locator(CART_PAGE.CART_EMPTY).waitFor({ state: 'visible' });
+    await this.loc(CART_PAGE.CART_EMPTY).waitFor({ state: 'visible' });
   }
 
   async clickFnItemRemove(sku) {
-    const spinner = this.page.locator(CART_PAGE.LOADING_SPINNER);
+    const spinner = this.loc(CART_PAGE.LOADING_SPINNER);
     await spinner.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
-    await this.page.locator(CART_PAGE.REMOVE_ITEM_BUTTON(sku)).click({ force: true });
+    await this.loc(CART_PAGE.REMOVE_ITEM_BUTTON(sku)).click({ force: true });
   }
 
   async clickClearCart(sku1, sku2) {
-    const spinner = this.page.locator(CART_PAGE.LOADING_SPINNER);
+    const spinner = this.loc(CART_PAGE.LOADING_SPINNER);
     await spinner.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
-    await this.page.locator(CART_PAGE.REMOVE_ITEM_BUTTON(sku1)).click({ force: true });
+    await this.loc(CART_PAGE.REMOVE_ITEM_BUTTON(sku1)).click({ force: true });
     await spinner.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
-    await this.page.locator(CART_PAGE.REMOVE_ITEM_BUTTON(sku2)).click({ force: true });
+    await this.loc(CART_PAGE.REMOVE_ITEM_BUTTON(sku2)).click({ force: true });
     await spinner.waitFor({ state: 'hidden' }).catch(() => {});
   }
 
   productRow(productName) {
     return this.page
       .locator(CART_PAGE.PRODUCT_IMAGE(productName))
+      .first()
       .locator('xpath=ancestor::tr[contains(@class,"product-item")]');
   }
 
@@ -163,15 +169,15 @@ class CartPage {
   }
 
   async typeInputCartCoupon(coupon) {
-    const input = this.page.locator(CART_PAGE.COUPON.INPUT);
+    const input = this.loc(CART_PAGE.COUPON.INPUT);
     await input.clear({ force: true });
     await input.click({ force: true });
     await input.fill(coupon);
-    await this.page.locator(CART_PAGE.COUPON.APPLY_BUTTON).click({ force: true });
+    await this.loc(CART_PAGE.COUPON.APPLY_BUTTON).click({ force: true });
   }
 
   async clickBtnCartCouponAdd() {
-    await this.page.locator(CART_PAGE.COUPON.OPEN_LINK).click({ force: true });
+    await this.loc(CART_PAGE.COUPON.OPEN_LINK).click({ force: true });
   }
 
   async typeInputCartValidCoupon(coupon) {
@@ -182,32 +188,35 @@ class CartPage {
     await this.page
       .locator(CART_PAGE.COUPON.INVALID_MESSAGE)
       .filter({ hasText: `Cupom ${coupon} inválido` })
+      .first()
       .waitFor({ state: 'visible', timeout: 10000 });
   }
 
   async validateValidDiscountCoupon() {
-    await this.page.locator(CART_PAGE.COUPON.VALID_MESSAGE).waitFor({ state: 'visible' });
+    await this.loc(CART_PAGE.COUPON.VALID_MESSAGE).waitFor({ state: 'visible' });
   }
 
   async typeZipCode(zipCode) {
-    await this.page.locator(CART_PAGE.SHIPPING.OPEN_LINK).click({ force: true });
-    const input = this.page.locator(CART_PAGE.SHIPPING.INPUT_ZIP);
+    await this.loc(CART_PAGE.SHIPPING.OPEN_LINK).click({ force: true });
+    const input = this.loc(CART_PAGE.SHIPPING.INPUT_ZIP);
     await input.clear({ force: true });
     await input.fill(zipCode);
-    await this.page.locator(CART_PAGE.SHIPPING.CALCULATE_BUTTON).click({ force: true });
+    await this.loc(CART_PAGE.SHIPPING.CALCULATE_BUTTON).click({ force: true });
   }
 
   async validateShippingAvailable() {
-    await this.page.locator(CART_PAGE.SHIPPING.RESULT_AVAILABLE).waitFor({ state: 'visible' });
+    await this.loc(CART_PAGE.SHIPPING.RESULT_AVAILABLE).waitFor({ state: 'visible' });
   }
 
   async validateShippingUnavailable() {
-    await this.page.locator(CART_PAGE.SHIPPING.RESULT_AVAILABLE).waitFor({ state: 'detached' });
+    await this.page.locator(CART_PAGE.SHIPPING.RESULT_AVAILABLE).first().waitFor({
+      state: 'detached',
+    });
   }
 
   async validateUnavailableShipping() {
-    await this.page.locator(CART_PAGE.SHIPPING.RESULT_UNAVAILABLE).waitFor({ state: 'visible' });
-    const text = await this.page.locator(CART_PAGE.SHIPPING.RESULT_UNAVAILABLE).innerText();
+    await this.loc(CART_PAGE.SHIPPING.RESULT_UNAVAILABLE).waitFor({ state: 'visible' });
+    const text = await this.loc(CART_PAGE.SHIPPING.RESULT_UNAVAILABLE).innerText();
     if (text !== 'Indisponível para este endereço.') {
       throw new Error(`Unexpected shipping message: ${text}`);
     }
@@ -216,19 +225,20 @@ class CartPage {
 
   async validateFnImgProduct(productName, status) {
     await this.page.waitForTimeout(5000);
-    await this.page
-      .locator(CART_PAGE.LOADING_SPINNER)
+    await this.loc(CART_PAGE.LOADING_SPINNER)
       .waitFor({ state: 'hidden' })
       .catch(() => {});
 
     if (status === 'visible') {
-      await this.page.locator(CART_PAGE.CART_ITEMS).first().waitFor({ state: 'visible' });
-      await this.page.locator(CART_PAGE.PRODUCT_IMAGE(productName)).waitFor({ state: 'visible' });
+      await this.loc(CART_PAGE.CART_ITEMS).waitFor({ state: 'visible' });
+      await this.loc(CART_PAGE.PRODUCT_IMAGE(productName)).waitFor({ state: 'visible' });
       return;
     }
 
     if (status === 'not visible') {
-      await this.page.locator(CART_PAGE.PRODUCT_IMAGE(productName)).waitFor({ state: 'detached' });
+      await this.page.locator(CART_PAGE.PRODUCT_IMAGE(productName)).first().waitFor({
+        state: 'detached',
+      });
       return;
     }
 

@@ -14,7 +14,7 @@ const ELEMENTS = {
   textLinkPaymentOptionsModal: '.PaymentMethods_payment-methods__button__EEJ7a',
   buttonClosePaymentOptionsModal: '.PaymentMethods_payment-methods__modal-close-btn__ngccP',
   textTitlePaymentOptionsModal: '.PaymentMethods_payment-methods__modal-title-container__y3UwH',
-  spot: '[data-fs-price-variant="spot"] [data-testid="price-value"]',
+  spot: '#product-values-info [data-fs-price-variant="spot"] [data-testid="price-value"], [data-fs-price-variant="spot"] [data-testid="price-value"]',
   pixText: '[data-fs-product-details-pix-text="true"]',
   installmentText: '[data-fs-installment-highlight="true"]',
   installmentButton: '[class*="PaymentMethods_payment-methods__button"]',
@@ -25,7 +25,7 @@ const ELEMENTS = {
     error: '[data-fs-input-field-error-message="true"]',
   },
   gallery: {
-    mainImage: 'img[data-fs-image="true"]',
+    mainImage: 'img[data-fs-image="true"][src*="/arquivos/"]',
     thumbnails: '[data-fs-image-gallery-selector-thumbnail]',
   },
   productName: 'h1, [data-testid="product-name"]',
@@ -79,14 +79,22 @@ class PdpPage {
     if (this.environment === 'mobile') {
       await this.page.evaluate(() => window.scrollTo(0, 150));
     }
-    await this.page.locator(ELEMENTS.spot).waitFor({ state: 'visible', timeout: 10000 });
-    await this.page.locator(ELEMENTS.pixText).waitFor({ state: 'attached', timeout: 10000 });
-    await this.page.locator(ELEMENTS.installmentText).waitFor({ state: 'visible', timeout: 10000 });
-    await expect(this.page.locator(ELEMENTS.installmentButton)).toBeEnabled({ timeout: 10000 });
+    await this.page.locator(ELEMENTS.spot).first().waitFor({ state: 'visible', timeout: 10000 });
+    await this.page
+      .locator(ELEMENTS.pixText)
+      .first()
+      .waitFor({ state: 'attached', timeout: 10000 });
+    await this.page
+      .locator(ELEMENTS.installmentText)
+      .first()
+      .waitFor({ state: 'visible', timeout: 10000 });
+    await expect(this.page.locator(ELEMENTS.installmentButton).first()).toBeEnabled({
+      timeout: 10000,
+    });
   }
 
   async validateGalleryVisibility() {
-    await this.page.locator(ELEMENTS.gallery.mainImage).waitFor({ state: 'visible' });
+    await this.page.locator(ELEMENTS.gallery.mainImage).first().waitFor({ state: 'visible' });
   }
 
   async validateGalleryNavigation() {
@@ -96,20 +104,20 @@ class PdpPage {
     if (count > 0) {
       for (let i = 0; i < count; i += 1) {
         await thumbnails.nth(i).click();
-        await this.page.locator(ELEMENTS.gallery.mainImage).waitFor({ state: 'visible' });
+        await this.page.locator(ELEMENTS.gallery.mainImage).first().waitFor({ state: 'visible' });
       }
     } else {
-      await this.page.locator(ELEMENTS.gallery.mainImage).waitFor({ state: 'visible' });
+      await this.page.locator(ELEMENTS.gallery.mainImage).first().waitFor({ state: 'visible' });
     }
   }
 
   async validateShippingDataTable() {
-    await this.page.locator(ELEMENTS.shipping.tableRow).waitFor({ state: 'visible' });
+    await this.page.locator(ELEMENTS.shipping.tableRow).first().waitFor({ state: 'visible' });
   }
 
   async validateShippingDataTableNotAvailable() {
-    await this.page.locator(ELEMENTS.shipping.error).waitFor({ state: 'visible' });
-    await this.page.locator(ELEMENTS.shipping.tableRow).waitFor({ state: 'detached' });
+    await this.page.locator(ELEMENTS.shipping.error).first().waitFor({ state: 'visible' });
+    await expect(this.page.locator(ELEMENTS.shipping.tableRow)).toHaveCount(0);
   }
 
   async addProductFromMinishelf() {
