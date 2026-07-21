@@ -23,16 +23,34 @@ BASE_URL=https://www.lojatcl.com.br
 
 ## Scripts
 
-| Comando                | Descrição                   |
-| ---------------------- | --------------------------- |
-| `npm test`             | Executa todos os testes     |
-| `npm run test:ui`      | Abre o Playwright UI Mode   |
-| `npm run test:debug`   | Executa em modo debug       |
-| `npm run test:desktop` | Projeto desktop (1920x1080) |
-| `npm run test:mobile`  | Projeto mobile (Pixel 7)    |
-| `npm run report`       | Abre o relatório HTML       |
-| `npm run lint`         | ESLint                      |
-| `npm run format`       | Prettier                    |
+| Comando                   | Descrição                          |
+| ------------------------- | ---------------------------------- |
+| `npm test`                | Executa todos os testes            |
+| `npm run test:ui`         | Abre o Playwright UI Mode          |
+| `npm run test:debug`      | Executa em modo debug              |
+| `npm run test:desktop`    | Projeto desktop (1920x1080)        |
+| `npm run test:mobile`     | Projeto mobile (Pixel 7)           |
+| `npm run report`          | Abre o relatório HTML Playwright   |
+| `npm run allure:generate` | Sanitiza `_prompt-*` + gera Allure |
+| `npm run allure:open`     | Gera e abre Allure HTML            |
+| `npm run slack:notify`    | Envia resumo para Slack (webhook)  |
+| `npm run lint`            | ESLint                             |
+| `npm run format`          | Prettier                           |
+
+## Allure + Slack
+
+Allure (HTML) e Slack (resumo) são **desacoplados** de propósito.
+
+```bash
+npm test
+npm run allure:generate
+npm run allure:open
+SLACK_WEBHOOK_URL=... npm run slack:notify
+```
+
+Detalhes, bugs conhecidos (`_prompt-0`, anexos, expect duplicado, screenDiff) e mitigations: [`docs/allure-slack.md`](docs/allure-slack.md).
+
+Secrets úteis no CI: `BASE_URL`, `SLACK_WEBHOOK_URL`, `ALLURE_REPORT_URL`.
 
 ## Estrutura
 
