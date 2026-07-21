@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { HomePage } = require('../pages/HomePage');
 const { SearchResultsPage } = require('../pages/SearchResultsPage');
+const { Header } = require('../components/Header');
 
 // Term to exercise the product listing page (PLP). Override with PLP_TERM.
 const TERM = process.env.PLP_TERM || 'TV';
@@ -81,5 +82,26 @@ test.describe('Loja TCL — search results (PLP)', () => {
       await results.productCards.locator('[data-testid="fs-discount-badge"]').count()
     ).toBeGreaterThan(0);
     expect(await results.productCards.locator('[data-fs-custom-flag]').count()).toBeGreaterThan(0);
+  });
+
+  test('buys from a card and updates the global header cart count', async ({ page }) => {
+    const home = new HomePage(page);
+    const results = new SearchResultsPage(page);
+    const header = new Header(page);
+
+    await home.goto();
+    await home.search(TERM);
+    await results.expectLoaded(TERM);
+
+    // Global header is present and the cart starts empty.
+    await header.expectVisible();
+    await header.expectCartCount(0);
+
+    // "Comprar" on the first card adds it to the cart from the listing grid.
+    await results.productCard(0).addToCart();
+
+    // The header cart badge reflects the added item.
+    await header.expectCartCount(1);
+    await expect(page.locator('[data-testid="fs-cart-item"]')).toHaveCount(1);
   });
 });

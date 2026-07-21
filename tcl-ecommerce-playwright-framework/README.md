@@ -16,7 +16,10 @@ tcl-ecommerce-playwright-framework/
 |   |-- ProductPage.js         # product details + robust add-to-cart
 |   `-- CartPage.js            # mini-cart assertions + proceed to checkout
 |-- components/
-|   `-- ProductCard.js         # a single result card: brand, title, prices, badge, flag, image
+|   |-- Header.js              # global navbar: search, support, cart toggle + badge
+|   `-- ProductCard.js         # a single result card: brand, title, prices, badge, flag, image, buy
+|-- support/
+|   `-- cart.js                # shared robust add-to-cart helper (badge/mini-cart polling)
 `-- tests/
     |-- ecommerce.spec.js      # end-to-end (search -> details -> cart -> checkout)
     `-- search-results.spec.js # PLP: results count, sort by price, open filters
@@ -69,7 +72,7 @@ BASE_URL=https://www.lojatcl.com.br SEARCH_TERM="Google TV" npm run test:desktop
 
 1. **Product Search & Product Details** — go to the home page, search for a product, open the first result, and validate the product title, price and the "Comprar" / add-to-cart button.
 2. **Add to Cart & Checkout Flow** — add the product to the cart, assert it is present in the mini-cart with the total visible, proceed to the initial checkout step (`/checkout`), verify the cart summary, and reach the identification/login form.
-3. **Search Results / PLP** — validate the results heading ("Mostrando resultados para: <term>"), the results count, the product grid, sorting by price, opening the filters panel, and each product card's fields (brand, title, spot/listing price, discount badge, best-seller flag, image).
+3. **Search Results / PLP** — validate the results heading ("Mostrando resultados para: <term>"), the results count, the product grid, sorting by price, opening the filters panel, each product card's fields (brand, title, spot/listing price, discount badge, best-seller flag, image), and buying directly from a card's "Comprar" button while asserting the global header cart badge updates.
 
 ## Notes on robustness
 

@@ -1,4 +1,5 @@
 const { expect } = require('@playwright/test');
+const { addToCartWithRetry } = require('../support/cart');
 
 /**
  * ProductPage — product detail page (PDP): title, price and add-to-cart.
@@ -51,27 +52,7 @@ class ProductPage {
    * cart badge / mini-cart item; retries the click if the sidebar opened empty.
    */
   async addToCart() {
-    await this.buyButton.scrollIntoViewIfNeeded();
-
-    for (let attempt = 0; attempt < 6; attempt += 1) {
-      await this.buyButton.click();
-
-      // Poll up to ~8s for the badge and a mini-cart item to appear.
-      for (let i = 0; i < 16; i += 1) {
-        const badgeText = (await this.cartBadge.textContent().catch(() => '0')) || '0';
-        const count = parseInt(badgeText, 10) || 0;
-        if (count >= 1 && (await this.cartItems.count()) >= 1) {
-          return;
-        }
-        await this.page.waitForTimeout(500);
-      }
-
-      // Sidebar likely opened empty — close it and retry.
-      await this.closeCartButton.click().catch(() => {});
-      await this.page.waitForTimeout(1200);
-    }
-
-    throw new Error('Failed to add product to cart after multiple attempts');
+    await addToCartWithRetry(this.buyButton);
   }
 }
 

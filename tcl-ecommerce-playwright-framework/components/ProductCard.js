@@ -1,4 +1,5 @@
 const { expect } = require('@playwright/test');
+const { addToCartWithRetry } = require('../support/cart');
 
 /**
  * ProductCard — component object for a single product card
@@ -56,6 +57,14 @@ class ProductCard {
     await expect(this.spotPrice).toHaveText(/R\$\s*[\d.,]+/);
     await expect(this.image).toBeVisible();
     await expect(this.image).toHaveJSProperty('complete', true);
+  }
+
+  /**
+   * Add this product to the cart directly from the results grid via its
+   * "Comprar" button. Opens the mini-cart with the item.
+   */
+  async addToCart() {
+    await addToCartWithRetry(this.buyButton.first());
   }
 
   /**
