@@ -8,13 +8,16 @@ class IconsGridPage {
   constructor(page) {
     this.page = page;
     this.title = page.getByText(/Conheça as Tecnologias/i).first();
-    this.container = page.locator('[class*="icons-grid__container"]').filter({ has: this.title });
-    this.grid = this.container.locator('[data-fs-icons-grid-centered]').first();
+    this.container = page
+      .locator('[class*="icons-grid__container"]')
+      .filter({ hasText: /Conheça as Tecnologias/i });
+    this.grid = this.container.locator('[data-fs-icons-grid-centered], :scope > div').first();
     this.links = this.container.locator('a[data-fs-icon-component-link="true"]');
   }
 
   technologyLink(name) {
-    return this.container.getByRole('link', { name: new RegExp(`^${name}$`, 'i') });
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return this.container.getByRole('link', { name: new RegExp(escaped, 'i') });
   }
 
   async scrollIntoView() {

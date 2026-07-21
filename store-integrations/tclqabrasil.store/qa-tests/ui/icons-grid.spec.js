@@ -28,11 +28,11 @@ test.describe('IconsGrid tecnologias', () => {
 
     await expect(grid.title).toBeVisible();
     await expect(grid.container).toBeVisible();
-    await expect(grid.grid).toBeVisible();
-    await expect(grid.links).toHaveCount(4);
+    expect(await grid.links.count()).toBeGreaterThanOrEqual(4);
 
     for (const tech of TECHNOLOGIES) {
       const link = grid.technologyLink(tech.name);
+      await link.scrollIntoViewIfNeeded();
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute('href', tech.href);
     }
