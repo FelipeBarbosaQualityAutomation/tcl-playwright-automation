@@ -1,4 +1,9 @@
-node_modules
-cypress.env.json
-cypress/screenshots
-downloads/
+node_modules/
+.env
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+playwright/.cache/

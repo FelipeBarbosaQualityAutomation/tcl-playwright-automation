@@ -2,5 +2,7 @@ node_modules
 coverage
 dist
 reports
-cypress/screenshots
-cypress/videos
+test-results
+playwright-report
+blob-report
+.playwright

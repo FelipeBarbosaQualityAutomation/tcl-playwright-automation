@@ -7,20 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.1.0] - 2025-08-26
+### Added
 
-### Fixed
+- Base limpa Playwright em JavaScript puro
+- Specs iniciais: `tests/ui/home.spec.js` e `tests/api/search.spec.js`
+- Page Object `support/pages/home.page.js`
+- Projetos desktop (1920x1080) e mobile (Pixel 7)
 
-- fixed husky files to use LF instead of CRLF
-- fix changelog name to uppercase
-
-### Changed
-
-- ran eslint that change many files to remove or add blank line
+## [1.0.0] - 2026-07-20
 
 ### Added
 
-- added .editorconfig to handle file configuration
-- [JIRA-ID] Initial release
-- [JIRA-ID] Changelog.md
-- DevSecops general configuration
+- Projeto Playwright E2E para TCL Brasil
