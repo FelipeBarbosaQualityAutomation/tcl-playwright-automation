@@ -7,3 +7,7 @@ playwright-report/
 blob-report/
 .playwright/
 playwright/.cache/
+
+# Allure
+allure-results/
+allure-report/

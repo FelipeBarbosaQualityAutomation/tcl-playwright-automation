@@ -23,19 +23,60 @@ jobs:
         project: [desktop, mobile]
     env:
       BASE_URL: ${{ secrets.BASE_URL }}
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      ALLURE_REPORT_URL: ${{ secrets.ALLURE_REPORT_URL }}
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
+
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+
       - name: Run Playwright
         run: npx playwright test --project=${{ matrix.project }}
-      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        id: tests
+
+      - name: Sanitize Allure results (_prompt-* filter)
         if: always()
+        run: npm run allure:sanitize
+
+      - name: Generate Allure HTML
+        if: always()
+        run: npx allure generate allure-results --clean -o allure-report
+
+      - name: Upload Playwright HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: playwright-report-${{ matrix.project }}
           path: playwright-report/
-          retention-days: 7
+          retention-days: 30
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.project }}
+          path: allure-results/
+          retention-days: 30
+
+      - name: Upload Allure HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report-${{ matrix.project }}
+          path: allure-report/
+          retention-days: 30
+
+      - name: Notify Slack
+        if: always()
+        run: npm run slack:notify
+
+      - name: Fail job if tests failed
+        if: steps.tests.outcome == 'failure'
+        run: exit 1

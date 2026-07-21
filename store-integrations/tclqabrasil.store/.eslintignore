@@ -1,0 +1,3 @@
+qa-tests/**
+node_modules/**
+.next/**

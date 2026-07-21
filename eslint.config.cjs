@@ -9,6 +9,8 @@ module.exports = [
       'playwright-report/**',
       'blob-report/**',
       '.playwright/**',
+      'allure-results/**',
+      'allure-report/**',
       'coverage/**',
       'dist/**',
       'reports/**',

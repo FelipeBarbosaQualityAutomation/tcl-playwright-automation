@@ -1,0 +1,1 @@
+DELETED: cypress.config.ts (and cypress/ if present)
