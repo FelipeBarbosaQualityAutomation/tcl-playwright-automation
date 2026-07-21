@@ -9,6 +9,7 @@ class IconsGridPage {
     this.page = page;
     this.title = page.getByText(/Conheça as Tecnologias/i).first();
     this.container = page.locator('[class*="icons-grid__container"]').filter({ has: this.title });
+    this.grid = this.container.locator('[data-fs-icons-grid-centered]').first();
     this.links = this.container.locator('a[data-fs-icon-component-link="true"]');
   }
 
@@ -21,11 +22,15 @@ class IconsGridPage {
       await this.page.evaluate((yy) => window.scrollTo(0, yy), y);
       if (await this.title.isVisible().catch(() => false)) break;
     }
-    await this.title.scrollIntoViewIfNeeded();
+    if (await this.title.isVisible().catch(() => false)) {
+      await this.title.scrollIntoViewIfNeeded();
+    }
   }
 
   async openTechnology(name) {
-    await this.technologyLink(name).click();
+    const link = this.technologyLink(name);
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
   }
 }
 
