@@ -71,7 +71,11 @@ test.describe('MosaicCategories', () => {
       }
 
       await mosaic.openCategory(cat.href);
-      await expect(page).toHaveURL(cat.path);
+      if (cat.pathMatch) {
+        await expect.poll(() => cat.pathMatch(page.url())).toBe(true);
+      } else {
+        await expect(page).toHaveURL(cat.path);
+      }
     });
   }
 });
