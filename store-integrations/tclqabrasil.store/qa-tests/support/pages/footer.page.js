@@ -1,6 +1,8 @@
 /**
  * CustomFooter — mobile accordions, social, payments, language.
  * CSS-module hashes are unstable; prefer role/text/alt and class* contains.
+ *
+ * Accordion labels differ by environment (Prod vs QA CMS).
  */
 class FooterPage {
   /**
@@ -20,6 +22,16 @@ class FooterPage {
     this.youtube = this.socialList.getByRole('link', { name: 'Youtube' });
     this.tiktok = this.socialList.getByRole('link', { name: 'Tiktok' });
     this.x = this.socialList.getByRole('link', { name: 'X', exact: true });
+
+    // Prod labels (user selection) + QA CMS aliases
+    this.categoryAccordions = [
+      { id: 'tvs', labels: ['TVs', 'TV e Soundbar'] },
+      { id: 'soundbars', labels: ['SoundBars', 'Soundbar'] },
+      { id: 'monitores', labels: ['Monitores'] },
+      { id: 'ar', labels: ['Ar-Condicionado'] },
+      { id: 'eletro', labels: ['Eletrodomésticos'] },
+      { id: 'mobile', labels: ['Mobile'] },
+    ];
 
     this.accordionEletro = this.accordion('Eletrodomésticos');
     this.accordionMobile = this.accordion('Mobile');
@@ -41,15 +53,55 @@ class FooterPage {
   }
 
   accordion(name) {
-    // Accessible name is e.g. "Suporte Accordion Arrow"
-    return this.root.getByRole('button', { name: new RegExp(`^${name}\\b`, 'i') });
+    // Accessible name is e.g. "TVs Accordion Arrow"
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return this.root.getByRole('button', { name: new RegExp(`^${escaped}\\b`, 'i') });
+  }
+
+  accordionArrow(name) {
+    return this.accordion(name).getByRole('img', { name: 'Accordion Arrow' });
+  }
+
+  accordionPanel(name) {
+    return this.accordion(name).locator('xpath=..').locator('[class*="accordion-links"]');
+  }
+
+  /** Resolve first matching label present in the current environment. */
+  async resolveAccordionLabel(labels) {
+    for (const label of labels) {
+      if ((await this.accordion(label).count()) > 0) return label;
+    }
+    return null;
+  }
+
+  async isAccordionOpen(name) {
+    const btn = this.accordion(name);
+    const opened = await btn.evaluate((el) => /accordion-btn-opened/i.test(el.className));
+    const panelVisible = await this.accordionPanel(name)
+      .isVisible()
+      .catch(() => false);
+    return opened && panelVisible;
+  }
+
+  async openAccordion(name) {
+    const btn = this.accordion(name);
+    await btn.scrollIntoViewIfNeeded();
+    if (!(await this.isAccordionOpen(name))) {
+      await btn.click();
+    }
+    return this.accordionPanel(name);
+  }
+
+  async closeAccordion(name) {
+    const btn = this.accordion(name);
+    await btn.scrollIntoViewIfNeeded();
+    if (await this.isAccordionOpen(name)) {
+      await btn.click();
+    }
   }
 
   async expandAccordion(name) {
-    const btn = this.accordion(name);
-    await btn.scrollIntoViewIfNeeded();
-    await btn.click();
-    return btn.locator('xpath=..').locator('[class*="accordion-links"]');
+    return this.openAccordion(name);
   }
 }
 

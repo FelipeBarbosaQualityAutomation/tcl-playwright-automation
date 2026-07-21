@@ -68,6 +68,34 @@ test.describe('Footer mobile', () => {
     await expect(panel).toContainText(/Manuais|FAQ|Fale com a gente/i);
   });
 
+  test('category accordions should open and close', async ({ page }) => {
+    const footer = new FooterPage(page);
+    let toggled = 0;
+
+    for (const category of footer.categoryAccordions) {
+      const label = await footer.resolveAccordionLabel(category.labels);
+      if (!label) continue;
+
+      const btn = footer.accordion(label);
+      await btn.scrollIntoViewIfNeeded();
+      await expect(btn).toBeVisible();
+      await expect(footer.accordionArrow(label)).toBeVisible();
+      await expect.poll(async () => footer.isAccordionOpen(label)).toBe(false);
+
+      const panel = await footer.openAccordion(label);
+      await expect(panel).toBeVisible();
+      await expect(panel.locator('a').first()).toBeVisible();
+      await expect.poll(async () => footer.isAccordionOpen(label)).toBe(true);
+
+      await footer.closeAccordion(label);
+      await expect(panel).toBeHidden();
+      await expect.poll(async () => footer.isAccordionOpen(label)).toBe(false);
+      toggled += 1;
+    }
+
+    expect(toggled).toBeGreaterThan(0);
+  });
+
   test('language and cookie revoke should be available in footer area', async ({ page }) => {
     const footer = new FooterPage(page);
     const cookies = new CookieConsentPage(page);
