@@ -31,7 +31,9 @@ class HeaderPage {
     this.cartToggle = page.getByTestId('cart-toggle');
     this.cartBadge = this.cartToggle.locator('[data-fs-badge-wrapper="true"]');
     this.mobileMenuButton = page.locator('button:has(img[src*="menu-mobile"])');
-    this.mobileMenuModal = page.getByTestId('fs-modal');
+    // FastStore modal shell + HeaderSliderNavBarLinks content
+    this.mobileMenuModal = page.locator('[class*="HeaderSliderNavBarLinks_menuModal"]').first();
+    this.mobileMenuShell = page.getByTestId('fs-modal');
 
     this.acceptCookies = this.cookies.acceptAll;
   }

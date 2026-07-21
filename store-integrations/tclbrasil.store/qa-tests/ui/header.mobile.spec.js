@@ -1,6 +1,25 @@
 const { test, expect } = require('@playwright/test');
 const { HeaderPage } = require('../support/pages/header.page');
+const { MobileMenuPage } = require('../support/pages/mobile-menu.page');
 const { NotificationCarouselPage } = require('../support/pages/notification-carousel.page');
+
+const CATEGORIES = [
+  'TV',
+  'SoundBars',
+  'Monitores',
+  'Ar-Condicionado',
+  'Eletrodomésticos',
+  'Mobile',
+];
+
+async function openMenu(page) {
+  const header = new HeaderPage(page);
+  await header.gotoHome();
+  await header.openMobileMenu();
+  const menu = new MobileMenuPage(page);
+  await expect(menu.modal).toBeVisible();
+  return { header, menu };
+}
 
 test.describe('Header mobile', () => {
   test.beforeEach(async ({ page }) => {
@@ -46,6 +65,73 @@ test.describe('Header mobile', () => {
     await header.openMobileMenu();
     await expect(header.mobileMenuModal).toBeVisible();
     await expect(header.mobileMenuModal).toContainText(/Lançamentos|TV|Entre ou Cadastre/i);
+  });
+});
+
+test.describe('Mobile menu modal', () => {
+  test('should show logo, close, login CTA and category menus', async ({ page }) => {
+    const { menu } = await openMenu(page);
+
+    await expect(menu.headerLogo).toBeVisible();
+    await expect(menu.logoImage).toBeVisible();
+    await expect(menu.logoImage).toHaveAttribute('src', /mobile-tcl-logo/);
+    await expect(menu.closeButton).toBeVisible();
+
+    await expect(menu.loginBanner).toBeVisible();
+    await expect(menu.loginText).toHaveText(/Entre ou Cadastre-se/i);
+    await expect(menu.loginLink).toHaveAttribute('href', '/login');
+
+    await expect(menu.lancamentos).toBeVisible();
+    await expect(menu.lancamentos).toHaveAttribute('href', '/lancamentos');
+
+    await expect(menu.categoryButtons).toHaveCount(CATEGORIES.length);
+    for (const name of CATEGORIES) {
+      const button = menu.categoryButton(name);
+      await expect(button, name).toBeVisible();
+      await expect(button.locator('img[src*="icon-left-mobile"]')).toBeVisible();
+    }
+
+    await expect(menu.supportLink).toBeVisible();
+    await expect(menu.supportLink).toHaveAttribute('href', '/suporte-ao-cliente');
+  });
+
+  test('close button should dismiss the menu', async ({ page }) => {
+    const { menu } = await openMenu(page);
+    await menu.close();
+    await expect(menu.modal).toHaveCount(0);
+  });
+
+  test('Entre ou Cadastre-se should open login', async ({ page }) => {
+    const { menu } = await openMenu(page);
+    await menu.openLogin();
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test('Lançamentos should open launches PLP', async ({ page }) => {
+    const { menu } = await openMenu(page);
+    await menu.openLancamentos();
+    await expect.poll(() => new URL(page.url()).pathname.replace(/\/$/, '')).toBe('/lancamentos');
+  });
+
+  test('Suporte should open support page', async ({ page }) => {
+    const { menu } = await openMenu(page);
+    await menu.openSupport();
+    await expect
+      .poll(() => new URL(page.url()).pathname.replace(/\/$/, ''))
+      .toBe('/suporte-ao-cliente');
+  });
+
+  test('TV category should open submenu with Ver tudo em TVs', async ({ page }) => {
+    const { menu } = await openMenu(page);
+    await menu.openCategory('TV');
+
+    await expect(menu.backButton).toBeVisible();
+    const seeAll = menu.modal.getByRole('link', { name: /Ver tudo em TVs/i });
+    await expect(seeAll).toBeVisible();
+    await expect(seeAll).toHaveAttribute('href', /\/tvs/);
+
+    await seeAll.click();
+    await expect.poll(() => new URL(page.url()).pathname.replace(/\/$/, '')).toBe('/tvs');
   });
 });
 
