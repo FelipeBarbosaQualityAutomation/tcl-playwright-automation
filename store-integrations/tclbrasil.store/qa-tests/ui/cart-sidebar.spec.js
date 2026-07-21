@@ -80,14 +80,39 @@ test.describe('Cart sidebar (mini cart)', () => {
     await expect(cart.spotPrice).toBeVisible();
     await expect(cart.spotPrice).toHaveAttribute('data-value', /\d+/);
 
+    await expect(cart.footer).toBeVisible();
     await expect(cart.subtotal).toContainText(/Subtotal/i);
     await expect(cart.subtotal).toContainText(/R\$/);
     await expect(cart.discount).toContainText(/Discount|Desconto/i);
     await expect(cart.total).toContainText(/Total/i);
     await expect(cart.total).toContainText(/R\$/);
     await expect(cart.checkoutButton).toHaveText(/Finalizar compra/i);
+  });
 
-    if ((await cart.promoBanner.count()) > 0) {
+  test('footer should show coupon alert subtotal discount total and Finalizar compra', async ({
+    page,
+  }) => {
+    const cart = await addProductToCart(page);
+    if (!cart) {
+      await expect(page.locator('body')).toBeVisible();
+      return;
+    }
+
+    await expect(cart.footer).toBeVisible();
+    await expect(cart.subtotal).toBeVisible();
+    await expect(cart.subtotal).toContainText(/1 products/i);
+    await expect(cart.discount).toBeVisible();
+    await expect(cart.discount).toContainText(/-R\$/);
+    await expect(cart.total).toBeVisible();
+    await expect(cart.checkoutButton).toBeVisible();
+    await expect(cart.checkoutButton).toHaveText(/Finalizar compra/i);
+
+    // CMS coupon strip (Prod: BEMVINDO5)
+    if ((await cart.couponAlert.count()) > 0) {
+      await expect(cart.couponAlert).toBeVisible();
+      await expect(cart.couponText).toContainText(/Utilize o cupom/i);
+      await expect(cart.couponText).toContainText(/BEMVINDO5/i);
+    } else if ((await cart.promoBanner.count()) > 0) {
       await expect(cart.promoBanner.first()).toBeVisible();
     }
   });

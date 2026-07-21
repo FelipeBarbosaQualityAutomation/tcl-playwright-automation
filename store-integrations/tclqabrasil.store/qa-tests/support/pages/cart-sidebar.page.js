@@ -23,13 +23,17 @@ class CartSidebarPage {
     this.incrementButton = this.root.getByTestId('fs-quantity-selector-right-button');
     this.listPrice = this.root.getByTestId('list-price');
     this.spotPrice = this.cartItem.getByTestId('price');
-    this.subtotal = this.root.locator('[data-fs-order-summary-subtotal="true"]');
-    this.discount = this.root.locator('[data-fs-order-summary-discount="true"]');
-    this.total = this.root.locator('[data-fs-order-summary-total="true"]');
-    this.checkoutButton = this.root.getByTestId('checkout-button');
+    this.footer = this.root.locator('[data-fs-cart-sidebar-footer="true"]');
+    this.subtotal = this.footer.locator('[data-fs-order-summary-subtotal="true"]');
+    this.discount = this.footer.locator('[data-fs-order-summary-discount="true"]');
+    this.total = this.footer.locator('[data-fs-order-summary-total="true"]');
+    this.checkoutButton = this.footer.getByTestId('checkout-button');
     this.emptyMessage = this.root.getByText(
       /Your Cart is empty|Seu carrinho está vazio|Carrinho vazio/i
     );
+    // Promo coupon alert: "Utilize o cupom: BEMVINDO5"
+    this.couponAlert = this.root.getByTestId('fs-alert');
+    this.couponText = this.couponAlert.locator('[data-fs-alert-content="true"], p').first();
     this.promoBanner = this.root.getByText(/BEMVINDO5|cupom/i);
   }
 
