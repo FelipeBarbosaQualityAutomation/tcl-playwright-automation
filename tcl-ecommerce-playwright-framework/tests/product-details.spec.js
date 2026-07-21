@@ -62,4 +62,23 @@ test.describe('Loja TCL — product details (PDP)', () => {
     await product.expectWishlistAndRating();
     expect(await product.getRatingCount()).toBeGreaterThanOrEqual(0);
   });
+
+  test('opens the payment methods modal with installments and Pix', async ({ page }) => {
+    const home = new HomePage(page);
+    const results = new SearchResultsPage(page);
+    const product = new ProductPage(page);
+
+    await home.goto();
+    await home.search(TERM);
+    await results.expectLoaded(TERM);
+    await results.openFirstProduct();
+    await product.expectProductDetails();
+
+    // Open "Formas de Pagamento" and verify the tabs + installment list.
+    await product.openPaymentOptions();
+    await product.expectPaymentOptions();
+
+    // Switching to Pix shows its content.
+    await product.selectPix();
+  });
 });

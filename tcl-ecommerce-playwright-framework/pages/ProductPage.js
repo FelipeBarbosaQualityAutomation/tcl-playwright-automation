@@ -47,6 +47,18 @@ class ProductPage {
     this.ratingStars = this.rating.locator('[class*="product-rating__star"]');
     this.ratingCount = this.productDetails.getByRole('button', { name: /^\(\d+\)$/ }).first();
 
+    // "Formas de Pagamento" modal, opened from "Ver mais opções de pagamento".
+    this.paymentOptionsTrigger = page.getByText(/ver mais op.+es de pagamento/i).first();
+    this.paymentModal = page.locator('[class*="payment-methods__modal-container"]').first();
+    this.paymentModalTitle = this.paymentModal.getByText(/formas de pagamento/i).first();
+    this.creditCardTab = this.paymentModal
+      .locator('[class*="selector-button"]', { hasText: /cart[ãa]o de cr[eé]dito/i })
+      .first();
+    this.pixTab = this.paymentModal
+      .locator('[class*="selector-button"]', { hasText: /pix/i })
+      .first();
+    this.installmentItems = this.paymentModal.locator('li[class*="credit-card-item"]');
+
     // Mini-cart sidebar (opens after adding to cart)
     this.cartSidebar = page.locator('[data-testid="fs-cart-sidebar"]');
     this.cartItems = page.locator('[data-testid="fs-cart-item"]');
@@ -113,6 +125,34 @@ class ProductPage {
     const before = await this.getMainImageSrc();
     await this.galleryThumbnails.nth(index).click();
     await expect.poll(async () => this.getMainImageSrc(), { timeout: 15_000 }).not.toBe(before);
+  }
+
+  /**
+   * Open the "Formas de Pagamento" modal from "Ver mais opções de pagamento".
+   */
+  async openPaymentOptions() {
+    await this.paymentOptionsTrigger.scrollIntoViewIfNeeded();
+    await this.paymentOptionsTrigger.click();
+    await expect(this.paymentModal).toBeVisible();
+  }
+
+  /**
+   * Assert the payment modal shows the credit-card / Pix tabs and a list of
+   * installment options.
+   */
+  async expectPaymentOptions() {
+    await expect(this.paymentModalTitle).toBeVisible();
+    await expect(this.creditCardTab).toBeVisible();
+    await expect(this.pixTab).toBeVisible();
+    expect(await this.installmentItems.count()).toBeGreaterThan(1);
+  }
+
+  /**
+   * Switch the payment modal to the Pix tab and wait for its content.
+   */
+  async selectPix() {
+    await this.pixTab.click();
+    await expect(this.paymentModal.getByText(/pix|[àa] vista/i).first()).toBeVisible();
   }
 
   /**
