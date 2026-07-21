@@ -11,11 +11,13 @@ tcl-ecommerce-playwright-framework/
 |-- package.json            # @playwright/test + scripts
 |-- playwright.config.js     # baseURL, desktop/mobile projects, timeouts, reporters
 |-- pages/
-|   |-- HomePage.js          # header, cookie consent, search bar, results selection
-|   |-- ProductPage.js       # product details + robust add-to-cart
-|   `-- CartPage.js          # mini-cart assertions + proceed to checkout
+|   |-- HomePage.js            # header, cookie consent, search bar
+|   |-- SearchResultsPage.js   # PLP: heading, results count, sort, filters, grid
+|   |-- ProductPage.js         # product details + robust add-to-cart
+|   `-- CartPage.js            # mini-cart assertions + proceed to checkout
 `-- tests/
-    `-- ecommerce.spec.js    # end-to-end spec (search -> details -> cart -> checkout)
+    |-- ecommerce.spec.js      # end-to-end (search -> details -> cart -> checkout)
+    `-- search-results.spec.js # PLP: results count, sort by price, open filters
 ```
 
 ## Requirements
@@ -51,10 +53,11 @@ npm run report
 
 ## Configuration
 
-| Env var       | Default                      | Purpose                                     |
-| ------------- | ---------------------------- | ------------------------------------------- |
-| `BASE_URL`    | `https://www.lojatcl.com.br` | Environment under test                      |
-| `SEARCH_TERM` | `Ar Condicionado`            | Product family to search (e.g. `Google TV`) |
+| Env var       | Default                      | Purpose                                                   |
+| ------------- | ---------------------------- | --------------------------------------------------------- |
+| `BASE_URL`    | `https://www.lojatcl.com.br` | Environment under test                                    |
+| `SEARCH_TERM` | `Ar Condicionado`            | Product family for the e-commerce spec (e.g. `Google TV`) |
+| `PLP_TERM`    | `TV`                         | Search term for the search-results (PLP) spec             |
 
 ```bash
 BASE_URL=https://www.lojatcl.com.br SEARCH_TERM="Google TV" npm run test:desktop
@@ -64,6 +67,7 @@ BASE_URL=https://www.lojatcl.com.br SEARCH_TERM="Google TV" npm run test:desktop
 
 1. **Product Search & Product Details** — go to the home page, search for a product, open the first result, and validate the product title, price and the "Comprar" / add-to-cart button.
 2. **Add to Cart & Checkout Flow** — add the product to the cart, assert it is present in the mini-cart with the total visible, proceed to the initial checkout step (`/checkout`), verify the cart summary, and reach the identification/login form.
+3. **Search Results / PLP** — validate the results heading ("Mostrando resultados para: <term>"), the results count, the product grid, sorting by price, and opening the filters panel.
 
 ## Notes on robustness
 
@@ -71,3 +75,4 @@ BASE_URL=https://www.lojatcl.com.br SEARCH_TERM="Google TV" npm run test:desktop
 - The cookie-consent banner is dismissed on load; otherwise it intercepts clicks on the checkout button.
 - Adding to cart triggers an async `ValidateCartMutation`; `ProductPage.addToCart()` polls the cart badge and retries if the mini-cart opens empty.
 - Navigation uses `domcontentloaded` (not `networkidle`) because the store streams analytics traffic continuously.
+- Filters are responsive: `open-filter-button` shows only on narrow viewports, while desktop renders the facets inline in `[data-fs-filter]`. `SearchResultsPage.openFilters()` handles both.

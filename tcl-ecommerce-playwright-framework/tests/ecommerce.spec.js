@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { HomePage } = require('../pages/HomePage');
+const { SearchResultsPage } = require('../pages/SearchResultsPage');
 const { ProductPage } = require('../pages/ProductPage');
 const { CartPage } = require('../pages/CartPage');
 
@@ -10,11 +11,13 @@ const PRODUCT_MATCH = new RegExp(SEARCH_TERM, 'i');
 test.describe('Loja TCL — e-commerce journey', () => {
   test('Scenario 1: product search & product details', async ({ page }) => {
     const home = new HomePage(page);
+    const results = new SearchResultsPage(page);
     const product = new ProductPage(page);
 
     await home.goto();
     await home.search(SEARCH_TERM);
-    await home.openFirstResult();
+    await results.expectLoaded(SEARCH_TERM);
+    await results.openFirstProduct();
 
     // Product detail page shows title, price and the buy button.
     await product.expectProductDetails();
@@ -27,13 +30,15 @@ test.describe('Loja TCL — e-commerce journey', () => {
 
   test('Scenario 2: add to cart & checkout flow', async ({ page }) => {
     const home = new HomePage(page);
+    const results = new SearchResultsPage(page);
     const product = new ProductPage(page);
     const cart = new CartPage(page);
 
     // Search and open a product.
     await home.goto();
     await home.search(SEARCH_TERM);
-    await home.openFirstResult();
+    await results.expectLoaded(SEARCH_TERM);
+    await results.openFirstProduct();
     await product.expectProductDetails();
 
     // Add to cart — opens the mini-cart sidebar with the item.

@@ -1,10 +1,11 @@
 const { expect } = require('@playwright/test');
 
 /**
- * HomePage — header, cookie consent, search bar and search-results selection.
+ * HomePage — header, cookie consent and the search bar.
  *
  * The Loja TCL storefront is built on FastStore (VTEX), so stable `data-testid`
- * hooks are preferred over brittle CSS/text selectors.
+ * hooks are preferred over brittle CSS/text selectors. The search-results page
+ * (PLP) is modelled separately in `SearchResultsPage`.
  */
 class HomePage {
   /**
@@ -23,9 +24,6 @@ class HomePage {
 
     // Cookie consent banner (Privacy Tools) — intercepts clicks until dismissed.
     this.acceptCookiesButton = page.getByRole('button', { name: /aceitar tudo/i });
-
-    // Search-results grid
-    this.productCards = page.locator('[data-testid="fs-product-card"]');
   }
 
   async goto() {
@@ -51,25 +49,14 @@ class HomePage {
   }
 
   /**
-   * Type a term into the search bar and submit, landing on the results page.
+   * Type a term into the search bar and submit, landing on the results page
+   * (`/s?q=...`). Result interactions are handled by `SearchResultsPage`.
    * @param {string} term
    */
   async search(term) {
     await this.searchInput.fill(term);
     await this.searchInput.press('Enter');
     await this.page.waitForURL(/\/s\?/, { timeout: 30_000 });
-    await expect(this.productCards.first()).toBeVisible({ timeout: 30_000 });
-  }
-
-  /**
-   * Open the first product from the search results.
-   */
-  async openFirstResult() {
-    const firstCard = this.productCards.first();
-    await firstCard.scrollIntoViewIfNeeded();
-    await firstCard.locator('a[href*="/p"]').first().click();
-    await this.page.waitForURL(/\/p(\?|#|$)/, { timeout: 30_000 }).catch(() => {});
-    await this.page.waitForLoadState('domcontentloaded');
   }
 }
 
