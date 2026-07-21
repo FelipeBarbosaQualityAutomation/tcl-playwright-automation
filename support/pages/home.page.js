@@ -4,8 +4,11 @@ class HomePage {
    */
   constructor(page) {
     this.page = page;
+    // Mobile: search-input | Desktop: fs-search-input
     this.searchInput = page
-      .locator('[data-testid="fs-search-input"] [data-testid="fs-input"]')
+      .locator(
+        '[data-testid="search-input"] [data-testid="fs-input"], [data-testid="fs-search-input"] [data-testid="fs-input"], [data-fs-search-input-field-input="true"]'
+      )
       .first();
     // FastStore Image: <a><div><img alt="Logo TCL" data-fs-image="true" /></a>
     this.logoImage = page.getByRole('img', { name: 'Logo TCL' }).first();
