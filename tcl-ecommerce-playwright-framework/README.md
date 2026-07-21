@@ -13,7 +13,7 @@ tcl-ecommerce-playwright-framework/
 |-- pages/
 |   |-- HomePage.js            # header, cookie consent, search bar
 |   |-- SearchResultsPage.js   # PLP: heading, results count, sort, filters, grid
-|   |-- ProductPage.js         # product details + robust add-to-cart
+|   |-- ProductPage.js         # PDP: title, price, image, wishlist, rating + add-to-cart
 |   `-- CartPage.js            # mini-cart assertions + proceed to checkout
 |-- components/
 |   |-- Header.js              # global navbar: search, support, cart toggle + badge
@@ -24,6 +24,7 @@ tcl-ecommerce-playwright-framework/
 |   `-- cart.js                # shared robust add-to-cart helper (badge/mini-cart polling)
 `-- tests/
     |-- ecommerce.spec.js      # end-to-end (search -> details -> cart -> checkout)
+    |-- product-details.spec.js # PDP: title/price/buy/image + wishlist & rating
     |-- search-results.spec.js # PLP: count, sort, filters, cards, load-more, buy-from-card
     |-- product-shelf.spec.js  # "Produtos mais buscados" carousel + arrow navigation
     `-- footer.spec.js         # global footer: columns, links, social networks
@@ -77,8 +78,9 @@ BASE_URL=https://www.lojatcl.com.br SEARCH_TERM="Google TV" npm run test:desktop
 1. **Product Search & Product Details** — go to the home page, search for a product, open the first result, and validate the product title, price and the "Comprar" / add-to-cart button.
 2. **Add to Cart & Checkout Flow** — add the product to the cart, assert it is present in the mini-cart with the total visible, proceed to the initial checkout step (`/checkout`), verify the cart summary, and reach the identification/login form.
 3. **Search Results / PLP** — validate the results heading ("Mostrando resultados para: <term>"), the results count, the product grid, sorting by price, opening the filters panel, each product card's fields (brand, title, spot/listing price, discount badge, best-seller flag, image), loading more products via "Carregar mais produtos", and buying directly from a card's "Comprar" button while asserting the global header cart badge updates.
-4. **Product Shelf** — validate the "Produtos mais buscados" carousel: its title, that it holds multiple product cards, and (desktop) navigating with the next arrow.
-5. **Global Footer** — validate the footer navigation columns (TVs, Monitores, Eletrodomésticos, Sobre a TCL), representative links, and the social-network links.
+4. **Product Details / PDP** — validate the product title, price, buy button and main image on any viewport, plus (desktop) the wishlist button and the rating widget (5 stars + "(N)" review count).
+5. **Product Shelf** — validate the "Produtos mais buscados" carousel: its title, that it holds multiple product cards, and (desktop) navigating with the next arrow.
+6. **Global Footer** — validate the footer navigation columns (TVs, Monitores, Eletrodomésticos, Sobre a TCL), representative links, and the social-network links.
 
 ## Notes on robustness
 
@@ -90,3 +92,4 @@ BASE_URL=https://www.lojatcl.com.br SEARCH_TERM="Google TV" npm run test:desktop
 - Product-card class names are CSS-module hashes (unstable), so `ProductCard` locates fields via `data-testid`/`data-fs-*` hooks and readable class fragments (`info-brand`, `price-spot`, `price-listing`). Spot price = current, listing price = original (struck-through).
 - The footer is lazy-loaded (scroll into view first) and its columns are accordions on mobile — `Footer.revealLink()` expands a column before asserting its links, and is a no-op on desktop where columns are always open.
 - Product shelves are lazy-loaded carousels. The title `<h2>` lives in the outer `.section-product-shelf` (the inner `#produtos-mais-buscados` holds only the track), and prev/next arrows (`getByRole('button', { name: /previous|next/ })`) are desktop-only — mobile uses swipe, so arrow tests are skipped there.
+- On the PDP, the main image is located via `[data-fs-image]:visible` (desktop wraps it in a zoom container, mobile uses a plain gallery). The wishlist button and rating widget are desktop-only, so those assertions are skipped on mobile.

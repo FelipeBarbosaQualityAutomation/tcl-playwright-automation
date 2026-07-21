@@ -22,6 +22,21 @@ class ProductPage {
     this.price = page.locator('[data-testid="price-value"]').first();
     this.buyButton = page.locator('[data-testid="buy-button"]').first();
 
+    this.productDetails = page.locator('section.section-product-details');
+
+    // Main product image (the visible gallery image). On desktop it sits inside
+    // a zoom container that also holds the wishlist button; mobile uses a plain
+    // gallery, so the image is located generically for both.
+    this.image = this.productDetails.locator('[data-fs-image]:visible').first();
+    this.imageZoomContainer = page.locator('[data-fs-custom-img-zoom-container]').first();
+    this.wishlistButton = this.imageZoomContainer.locator('button').first();
+
+    // Rating (desktop-only on the PDP): stars use `product-rating__star`; the
+    // "(N)" review count is a button. Target the visible widget.
+    this.rating = this.productDetails.locator('[data-fs-product-rating]:visible').first();
+    this.ratingStars = this.rating.locator('[class*="product-rating__star"]');
+    this.ratingCount = this.productDetails.getByRole('button', { name: /^\(\d+\)$/ }).first();
+
     // Mini-cart sidebar (opens after adding to cart)
     this.cartSidebar = page.locator('[data-testid="fs-cart-sidebar"]');
     this.cartItems = page.locator('[data-testid="fs-cart-item"]');
@@ -45,6 +60,34 @@ class ProductPage {
     await expect(this.price).toBeVisible();
     await expect(this.buyButton).toBeVisible();
     await expect(this.buyButton).toHaveText(/comprar|adicionar/i);
+  }
+
+  /**
+   * Assert the main product image is rendered and fully loaded.
+   */
+  async expectImage() {
+    await expect(this.image).toBeVisible();
+    await expect(this.image).toHaveJSProperty('complete', true);
+  }
+
+  /**
+   * Assert the wishlist (favoritar) button and the rating widget (5 stars +
+   * "(N)" review count). Desktop-only — the mobile PDP does not render these.
+   */
+  async expectWishlistAndRating() {
+    await expect(this.wishlistButton).toBeVisible();
+    await expect(this.rating).toBeVisible();
+    await expect(this.ratingStars).toHaveCount(5);
+    await expect(this.ratingCount).toBeVisible();
+  }
+
+  /**
+   * @returns {Promise<number>} the number of reviews from the "(N)" rating count.
+   */
+  async getRatingCount() {
+    const text = (await this.ratingCount.innerText()).trim();
+    const match = text.match(/\d+/);
+    return match ? parseInt(match[0], 10) : 0;
   }
 
   /**
