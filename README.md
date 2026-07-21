@@ -85,6 +85,17 @@ npm run test:mobile
 npx playwright test tests/ui/home.spec.js
 ```
 
+## Integração nos repositórios FastStore (Directory A)
+
+Os pacotes em [`store-integrations/`](store-integrations/) aplicam a camada isolada `qa-tests/` nos zips das lojas:
+
+| Pasta                                   | Ambiente | `BASE_URL` padrão                    |
+| --------------------------------------- | -------- | ------------------------------------ |
+| `store-integrations/tclqabrasil.store/` | QA       | `https://www.adminqa.lojatcl.com.br` |
+| `store-integrations/tclbrasil.store/`   | Produção | `https://www.lojatcl.com.br`         |
+
+Copie o conteúdo de cada pasta para o respectivo repositório `quality-digital/*`, rode `yarn` e abra o PR. Detalhes: [`store-integrations/README.md`](store-integrations/README.md).
+
 ## Convenção de commits
 
 ```text
