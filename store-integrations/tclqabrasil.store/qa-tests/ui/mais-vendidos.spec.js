@@ -35,11 +35,36 @@ test.describe('Mais Vendidos shelf', () => {
 
   test('carousel bullets should change shelf scroll position', async ({ page }) => {
     const shelf = new ProductShelfPage(page, 'mais-vendidos');
+    await expect(shelf.bulletsContainer).toBeVisible();
     await expect(shelf.bullets.first()).toBeVisible();
 
     const before = await shelf.scrollLeft();
     await shelf.goToBullet(1);
     await expect.poll(async () => shelf.scrollLeft()).not.toBe(before);
+  });
+
+  test('carousel arrows should navigate left and right when visible', async ({ page }) => {
+    const shelf = new ProductShelfPage(page, 'mais-vendidos');
+    const hasArrows = await shelf.arrowsVisible();
+
+    if (!hasArrows) {
+      // Pixel-narrow mobile hides arrows — bullets remain the navigation control
+      await expect(shelf.bulletsContainer).toBeVisible();
+      return;
+    }
+
+    await expect(shelf.prevButton).toBeVisible();
+    await expect(shelf.nextButton).toBeVisible();
+    await expect(shelf.prevButton).toBeDisabled();
+
+    const start = await shelf.scrollLeft();
+    await shelf.goNext();
+    await expect.poll(async () => shelf.scrollLeft()).toBeGreaterThan(start);
+    await expect(shelf.prevButton).toBeEnabled();
+
+    const afterNext = await shelf.scrollLeft();
+    await shelf.goPrev();
+    await expect.poll(async () => shelf.scrollLeft()).toBeLessThan(afterNext);
   });
 
   test('buy button should call ValidateCartMutation', async ({ page }) => {

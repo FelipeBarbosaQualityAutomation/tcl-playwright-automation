@@ -1,6 +1,10 @@
 /**
  * Home product shelf carousel — Mais Vendidos (#mais-vendidos).
  * Cards use CustomProductCard with FastStore price/buy testids.
+ *
+ * Controls:
+ * - arrows: [data-fs-carousel-control="left|right"] (hidden on narrow mobile)
+ * - bullets: [data-testid="fs-carousel-bullets"] / bullet buttons
  */
 class ProductShelfPage {
   /**
@@ -12,14 +16,19 @@ class ProductShelfPage {
     this.shelfId = shelfId;
     // QA may render duplicate shelf ids — scope to the first instance
     this.root = page.locator(`#${shelfId}`).first();
-    this.carousel = this.root.getByTestId('fs-carousel');
+    this.section = page.locator('section.section-product-shelf').filter({ has: this.root }).first();
+    this.carousel = this.root;
     this.items = this.root.locator(`li[id*="carousel-item-"]`);
     this.track = this.root.locator('ul').first();
-    this.bullets = this.root.locator(
-      '[data-testid="fs-carousel-bullets-bullet"], [aria-label*="page from fs-carousel"]'
-    );
-    this.prevButton = this.root.getByRole('button', { name: /^previous$/i });
-    this.nextButton = this.root.getByRole('button', { name: /^next$/i });
+
+    this.prevButton = this.root.locator('[data-fs-carousel-control="left"]');
+    this.nextButton = this.root.locator('[data-fs-carousel-control="right"]');
+    // fallback by aria-label when control attr missing
+    this.prevByRole = this.root.getByRole('button', { name: /^previous$/i });
+    this.nextByRole = this.root.getByRole('button', { name: /^next$/i });
+
+    this.bulletsContainer = this.root.getByTestId('fs-carousel-bullets');
+    this.bullets = this.root.locator('[data-testid="fs-carousel-bullets-bullet"]');
   }
 
   async scrollIntoView() {
@@ -36,6 +45,21 @@ class ProductShelfPage {
 
   async goToBullet(index) {
     await this.bullets.nth(index).click({ force: true });
+  }
+
+  async goNext() {
+    const btn = (await this.nextButton.count()) ? this.nextButton : this.nextByRole;
+    await btn.click();
+  }
+
+  async goPrev() {
+    const btn = (await this.prevButton.count()) ? this.prevButton : this.prevByRole;
+    await btn.click();
+  }
+
+  async arrowsVisible() {
+    const box = await this.nextButton.boundingBox();
+    return !!(box && box.width > 0 && box.height > 0);
   }
 }
 
