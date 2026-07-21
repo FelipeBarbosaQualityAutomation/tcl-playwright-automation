@@ -19,6 +19,29 @@ test.describe('Loja TCL — product details (PDP)', () => {
     // Core details (title, price, buy button) and the main product image.
     await product.expectProductDetails();
     await product.expectImage();
+
+    // The image gallery and its thumbnail selector are present.
+    await product.expectGallery();
+  });
+
+  test('switches the main image when selecting a gallery thumbnail', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'gallery zoom/thumbnail swap is desktop-only');
+
+    const home = new HomePage(page);
+    const results = new SearchResultsPage(page);
+    const product = new ProductPage(page);
+
+    await home.goto();
+    await home.search(TERM);
+    await results.expectLoaded(TERM);
+    await results.openFirstProduct();
+    await product.expectGallery();
+
+    // The "open full image" control is available on desktop.
+    await expect(product.openFullImageButton).toBeVisible();
+
+    // Selecting a different thumbnail swaps the main image.
+    await product.selectThumbnail(1);
   });
 
   test('shows the wishlist and rating widget', async ({ page }, testInfo) => {

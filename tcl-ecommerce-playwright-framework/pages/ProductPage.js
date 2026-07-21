@@ -23,6 +23,7 @@ class ProductPage {
     this.buyButton = page.locator('[data-testid="buy-button"]').first();
 
     this.productDetails = page.locator('section.section-product-details');
+    this.productDetailsBody = page.locator('[data-fs-product-details-body]').first();
 
     // Main product image (the visible gallery image). On desktop it sits inside
     // a zoom container that also holds the wishlist button; mobile uses a plain
@@ -30,6 +31,15 @@ class ProductPage {
     this.image = this.productDetails.locator('[data-fs-image]:visible').first();
     this.imageZoomContainer = page.locator('[data-fs-custom-img-zoom-container]').first();
     this.wishlistButton = this.imageZoomContainer.locator('button').first();
+
+    // Image gallery: the viewer, the "open full image" modal button (desktop
+    // only), and the thumbnail selector with its image thumbnails.
+    this.imageGallery = page.locator('[data-testid="fs-image-gallery"]').first();
+    this.openFullImageButton = page.locator('[data-fs-open-modal-btn]').first();
+    this.gallerySelector = page.locator('[data-testid="fs-image-gallery-selector"]').first();
+    this.galleryThumbnails = this.gallerySelector
+      .locator('button')
+      .filter({ has: page.locator('img[data-fs-image]') });
 
     // Rating (desktop-only on the PDP): stars use `product-rating__star`; the
     // "(N)" review count is a button. Target the visible widget.
@@ -79,6 +89,30 @@ class ProductPage {
     await expect(this.rating).toBeVisible();
     await expect(this.ratingStars).toHaveCount(5);
     await expect(this.ratingCount).toBeVisible();
+  }
+
+  /**
+   * Assert the image gallery is rendered: the viewer, the thumbnail selector and
+   * at least two selectable thumbnails.
+   */
+  async expectGallery() {
+    await expect(this.imageGallery).toBeVisible();
+    await expect(this.gallerySelector).toBeVisible();
+    expect(await this.galleryThumbnails.count()).toBeGreaterThan(1);
+  }
+
+  async getMainImageSrc() {
+    return this.image.getAttribute('src');
+  }
+
+  /**
+   * Select a gallery thumbnail and wait for the main image to change.
+   * @param {number} index - zero-based thumbnail index
+   */
+  async selectThumbnail(index) {
+    const before = await this.getMainImageSrc();
+    await this.galleryThumbnails.nth(index).click();
+    await expect.poll(async () => this.getMainImageSrc(), { timeout: 15_000 }).not.toBe(before);
   }
 
   /**
