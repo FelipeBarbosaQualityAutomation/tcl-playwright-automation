@@ -18,12 +18,14 @@ tcl-ecommerce-playwright-framework/
 |-- components/
 |   |-- Header.js              # global navbar: search, support, cart toggle + badge
 |   |-- Footer.js              # global footer: nav columns, links, social networks
-|   `-- ProductCard.js         # a single result card: brand, title, prices, badge, flag, image, buy
+|   |-- ProductCard.js         # a single result card: brand, title, prices, badge, flag, image, buy
+|   `-- ProductShelf.js        # titled product carousel with prev/next arrows
 |-- support/
 |   `-- cart.js                # shared robust add-to-cart helper (badge/mini-cart polling)
 `-- tests/
     |-- ecommerce.spec.js      # end-to-end (search -> details -> cart -> checkout)
     |-- search-results.spec.js # PLP: count, sort, filters, cards, load-more, buy-from-card
+    |-- product-shelf.spec.js  # "Produtos mais buscados" carousel + arrow navigation
     `-- footer.spec.js         # global footer: columns, links, social networks
 ```
 
@@ -75,7 +77,8 @@ BASE_URL=https://www.lojatcl.com.br SEARCH_TERM="Google TV" npm run test:desktop
 1. **Product Search & Product Details** — go to the home page, search for a product, open the first result, and validate the product title, price and the "Comprar" / add-to-cart button.
 2. **Add to Cart & Checkout Flow** — add the product to the cart, assert it is present in the mini-cart with the total visible, proceed to the initial checkout step (`/checkout`), verify the cart summary, and reach the identification/login form.
 3. **Search Results / PLP** — validate the results heading ("Mostrando resultados para: <term>"), the results count, the product grid, sorting by price, opening the filters panel, each product card's fields (brand, title, spot/listing price, discount badge, best-seller flag, image), loading more products via "Carregar mais produtos", and buying directly from a card's "Comprar" button while asserting the global header cart badge updates.
-4. **Global Footer** — validate the footer navigation columns (TVs, Monitores, Eletrodomésticos, Sobre a TCL), representative links, and the social-network links.
+4. **Product Shelf** — validate the "Produtos mais buscados" carousel: its title, that it holds multiple product cards, and (desktop) navigating with the next arrow.
+5. **Global Footer** — validate the footer navigation columns (TVs, Monitores, Eletrodomésticos, Sobre a TCL), representative links, and the social-network links.
 
 ## Notes on robustness
 
@@ -86,3 +89,4 @@ BASE_URL=https://www.lojatcl.com.br SEARCH_TERM="Google TV" npm run test:desktop
 - Filters are responsive: `open-filter-button` shows only on narrow viewports, while desktop renders the facets inline in `[data-fs-filter]`. `SearchResultsPage.openFilters()` handles both.
 - Product-card class names are CSS-module hashes (unstable), so `ProductCard` locates fields via `data-testid`/`data-fs-*` hooks and readable class fragments (`info-brand`, `price-spot`, `price-listing`). Spot price = current, listing price = original (struck-through).
 - The footer is lazy-loaded (scroll into view first) and its columns are accordions on mobile — `Footer.revealLink()` expands a column before asserting its links, and is a no-op on desktop where columns are always open.
+- Product shelves are lazy-loaded carousels. The title `<h2>` lives in the outer `.section-product-shelf` (the inner `#produtos-mais-buscados` holds only the track), and prev/next arrows (`getByRole('button', { name: /previous|next/ })`) are desktop-only — mobile uses swipe, so arrow tests are skipped there.
