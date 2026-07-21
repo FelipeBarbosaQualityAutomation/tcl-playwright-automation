@@ -1,4 +1,5 @@
 const { expect } = require('@playwright/test');
+const { ProductCard } = require('../components/ProductCard');
 
 /**
  * SearchResultsPage — the product listing page (PLP) shown after a search
@@ -96,14 +97,19 @@ class SearchResultsPage {
   }
 
   /**
+   * Get a `ProductCard` component object for the card at the given index.
+   * @param {number} [index=0]
+   * @returns {ProductCard}
+   */
+  productCard(index = 0) {
+    return new ProductCard(this.productCards.nth(index));
+  }
+
+  /**
    * Open the first product in the results grid, landing on its PDP.
    */
   async openFirstProduct() {
-    const firstCard = this.productCards.first();
-    await firstCard.scrollIntoViewIfNeeded();
-    await firstCard.locator('a[href*="/p"]').first().click();
-    await this.page.waitForURL(/\/p(\?|#|$)/, { timeout: 30_000 }).catch(() => {});
-    await this.page.waitForLoadState('domcontentloaded');
+    await this.productCard(0).open();
   }
 }
 

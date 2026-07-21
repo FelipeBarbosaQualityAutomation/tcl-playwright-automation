@@ -58,4 +58,28 @@ test.describe('Loja TCL — search results (PLP)', () => {
     await expect(results.filtersPanel).toBeVisible();
     await expect(results.filtersPanel.getByText(/marca|voltagem|pre[çc]o/i).first()).toBeVisible();
   });
+
+  test('renders product cards with brand, title, price and image', async ({ page }) => {
+    const home = new HomePage(page);
+    const results = new SearchResultsPage(page);
+
+    await home.goto();
+    await home.search(TERM);
+    await results.expectLoaded(TERM);
+
+    // First card exposes its core fields.
+    const card = results.productCard(0);
+    await card.expectStructure();
+
+    const brand = await card.getBrand();
+    const name = await card.getName();
+    expect(brand.length).toBeGreaterThan(0);
+    expect(name.length).toBeGreaterThan(0);
+
+    // The grid surfaces promotional badges and flags on at least one card.
+    expect(
+      await results.productCards.locator('[data-testid="fs-discount-badge"]').count()
+    ).toBeGreaterThan(0);
+    expect(await results.productCards.locator('[data-fs-custom-flag]').count()).toBeGreaterThan(0);
+  });
 });
