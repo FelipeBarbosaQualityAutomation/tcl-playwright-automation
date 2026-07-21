@@ -1,5 +1,6 @@
 /**
- * MosaicCategories — home CATEGORIAS mosaic.
+ * MosaicCategories — home CATEGORIAS mosaic (mobile CMS).
+ * Layout: 4 rows → [TV, Soundbar] | [Ar-condicionado] | [Eletrodomésticos] | [Monitores, Mobile]
  */
 class MosaicCategoriesPage {
   /**
@@ -11,6 +12,17 @@ class MosaicCategoriesPage {
     this.title = this.root.locator('[class*="mosaicTitle"], h2').filter({ hasText: /CATEGORIAS/i });
     this.items = this.root.locator('[class*="mosaicItem"]');
     this.links = this.root.locator('a[href]');
+    this.icons = this.root.locator('img[data-testid="icon"]');
+  }
+
+  /** @param {number} index */
+  item(index) {
+    return this.items.nth(index);
+  }
+
+  /** Links inside a mosaic row (mosaicItem). */
+  linksInItem(index) {
+    return this.item(index).locator('a[href]');
   }
 
   categoryByAlt(alt) {
