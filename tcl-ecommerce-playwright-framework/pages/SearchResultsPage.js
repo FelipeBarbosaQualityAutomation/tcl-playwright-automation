@@ -32,6 +32,9 @@ class SearchResultsPage {
     // Product results grid and cards.
     this.resultsContainer = page.locator('[data-fs-product-listing-results]');
     this.productCards = page.locator('[data-testid="fs-product-card"]');
+
+    // "Carregar mais produtos" / "Load more products" pagination control.
+    this.loadMoreButton = page.locator('[data-testid="show-more"]');
   }
 
   /**
@@ -103,6 +106,21 @@ class SearchResultsPage {
    */
   productCard(index = 0) {
     return new ProductCard(this.productCards.nth(index));
+  }
+
+  /**
+   * Click "Carregar mais produtos" and wait for additional cards to load
+   * (the next page is appended to the grid).
+   * @returns {Promise<number>} the card count before loading more
+   */
+  async loadMore() {
+    const before = await this.productCards.count();
+    await this.loadMoreButton.scrollIntoViewIfNeeded();
+    await this.loadMoreButton.click();
+    await expect
+      .poll(async () => this.productCards.count(), { timeout: 30_000 })
+      .toBeGreaterThan(before);
+    return before;
   }
 
   /**

@@ -84,6 +84,24 @@ test.describe('Loja TCL — search results (PLP)', () => {
     expect(await results.productCards.locator('[data-fs-custom-flag]').count()).toBeGreaterThan(0);
   });
 
+  test('loads more products when clicking "Carregar mais produtos"', async ({ page }) => {
+    const home = new HomePage(page);
+    const results = new SearchResultsPage(page);
+
+    await home.goto();
+    await home.search(TERM);
+    await results.expectLoaded(TERM);
+
+    const before = await results.productCards.count();
+    expect(before).toBeGreaterThan(0);
+    await expect(results.loadMoreButton).toBeVisible();
+
+    await results.loadMore();
+
+    // The grid grows as the next page of products is appended.
+    expect(await results.productCards.count()).toBeGreaterThan(before);
+  });
+
   test('buys from a card and updates the global header cart count', async ({ page }) => {
     const home = new HomePage(page);
     const results = new SearchResultsPage(page);
