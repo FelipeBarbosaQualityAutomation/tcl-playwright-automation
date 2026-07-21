@@ -1,0 +1,79 @@
+const { test, expect } = require('@playwright/test');
+const { HeaderPage } = require('../support/pages/header.page');
+const { FooterPage } = require('../support/pages/footer.page');
+const { CookieConsentPage } = require('../support/pages/cookie-consent.page');
+
+const SOCIAL = [
+  { name: 'Facebook', href: /facebook\.com\/TCLBrasil/i },
+  { name: 'Instagram', href: /instagram\.com\/tclbrasiloficial/i },
+  { name: 'Youtube', href: /youtube\.com/i },
+  { name: 'Tiktok', href: /tiktok\.com\/@tclbrasil/i },
+  { name: 'X', href: /x\.com\/TCL_OficialBR/i },
+];
+
+const PAYMENTS = [
+  'visa',
+  'master_card',
+  'american_express',
+  'elo',
+  'dinners_club',
+  'boleto',
+  'pix',
+];
+
+test.describe('Footer mobile', () => {
+  test.beforeEach(async ({ page }) => {
+    const header = new HeaderPage(page);
+    await header.gotoHome();
+    const footer = new FooterPage(page);
+    await footer.scrollIntoView();
+  });
+
+  test('social section title and network links should be present', async ({ page }) => {
+    const footer = new FooterPage(page);
+
+    await expect(footer.socialTitle).toBeVisible();
+    await expect(footer.socialList).toBeVisible();
+
+    for (const item of SOCIAL) {
+      const link = footer.socialLink(item.name);
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', item.href);
+      await expect(link).toHaveAttribute('target', '_blank');
+    }
+  });
+
+  test('payment methods section and logos should be visible', async ({ page }) => {
+    const footer = new FooterPage(page);
+
+    await expect(footer.paymentTitle).toBeVisible();
+    await expect(footer.paymentList).toBeVisible();
+
+    for (const alt of PAYMENTS) {
+      await expect(footer.paymentLogo(alt)).toBeVisible();
+    }
+  });
+
+  test('footer accordions should expand links', async ({ page }) => {
+    const footer = new FooterPage(page);
+
+    await expect(footer.accordionEletro).toBeVisible();
+    await expect(footer.accordionMobile).toBeVisible();
+    await expect(footer.accordionSaibaMais).toBeVisible();
+    await expect(footer.accordionSobre).toBeVisible();
+    await expect(footer.accordionSuporte).toBeVisible();
+
+    const panel = await footer.expandAccordion('Suporte');
+    await expect(panel).toBeVisible();
+    await expect(panel).toContainText(/Manuais|FAQ|Fale com a gente/i);
+  });
+
+  test('language and cookie revoke should be available in footer area', async ({ page }) => {
+    const footer = new FooterPage(page);
+    const cookies = new CookieConsentPage(page);
+
+    await expect(footer.language).toBeVisible();
+    await expect(footer.language).toHaveText(/Brazil\/Português/i);
+    await expect(cookies.revokeLogo).toBeVisible();
+  });
+});
