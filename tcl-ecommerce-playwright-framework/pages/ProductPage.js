@@ -57,7 +57,9 @@ class ProductPage {
     this.pixTab = this.paymentModal
       .locator('[class*="selector-button"]', { hasText: /pix/i })
       .first();
+    this.activePaymentTab = this.paymentModal.locator('[class*="selector-button-active"]').first();
     this.installmentItems = this.paymentModal.locator('li[class*="credit-card-item"]');
+    this.pixCashPrice = this.paymentModal.getByText(/pague [àa] vista no pix/i).first();
 
     // Mini-cart sidebar (opens after adding to cart)
     this.cartSidebar = page.locator('[data-testid="fs-cart-sidebar"]');
@@ -148,11 +150,22 @@ class ProductPage {
   }
 
   /**
-   * Switch the payment modal to the Pix tab and wait for its content.
+   * Switch the payment modal to the Pix tab and wait for its content. Verifies
+   * the Pix tab becomes active and the "Pague à vista no PIX por R$ ..." message
+   * is shown.
    */
   async selectPix() {
     await this.pixTab.click();
-    await expect(this.paymentModal.getByText(/pix|[àa] vista/i).first()).toBeVisible();
+    await expect(this.activePaymentTab).toHaveText(/pix/i);
+    await expect(this.pixCashPrice).toBeVisible();
+    await expect(this.pixCashPrice).toHaveText(/R\$\s*[\d.,]+/);
+  }
+
+  /**
+   * @returns {Promise<string>} the Pix cash-price message text.
+   */
+  async getPixCashPrice() {
+    return (await this.pixCashPrice.innerText()).trim();
   }
 
   /**

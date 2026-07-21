@@ -78,7 +78,12 @@ test.describe('Loja TCL — product details (PDP)', () => {
     await product.openPaymentOptions();
     await product.expectPaymentOptions();
 
-    // Switching to Pix shows its content.
+    // The credit-card tab is active by default and installments show a total.
+    await expect(product.activePaymentTab).toHaveText(/cart[ãa]o de cr[eé]dito/i);
+    await expect(product.installmentItems.first()).toContainText(/R\$\s*[\d.,]+/);
+
+    // Switching to Pix activates it and shows the "à vista" cash price.
     await product.selectPix();
+    expect(await product.getPixCashPrice()).toMatch(/R\$\s*[\d.,]+/);
   });
 });
