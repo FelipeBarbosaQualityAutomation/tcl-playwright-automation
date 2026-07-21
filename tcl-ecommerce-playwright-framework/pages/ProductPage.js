@@ -25,6 +25,27 @@ class ProductPage {
     this.productDetails = page.locator('section.section-product-details');
     this.productDetailsBody = page.locator('[data-fs-product-details-body]').first();
 
+    // Price block: the details settings section holds the old ("from") and
+    // current ("to") prices (both `price-value`, in DOM order), the discount
+    // badge, the installment highlight and the Pix-discount text.
+    this.priceSection = page.locator('[data-fs-product-details-settings]').first();
+    this.listingPrice = this.priceSection.locator('[data-testid="price-value"]').nth(0);
+    this.currentPrice = this.priceSection.locator('[data-testid="price-value"]').nth(1);
+    this.discountBadge = this.priceSection.locator('[data-testid="fs-discount-badge"]').first();
+    this.installmentHighlight = this.priceSection
+      .locator('[data-fs-installment-highlight]')
+      .first();
+    this.pixText = this.priceSection.locator('[data-fs-product-details-pix-text]').first();
+
+    // Quantity selector.
+    this.quantityInput = page.locator('#quantity-selector-input');
+    this.incrementQuantityButton = page
+      .locator('[data-testid="fs-quantity-selector-right-button"]')
+      .first();
+    this.decrementQuantityButton = page
+      .locator('[data-testid="fs-quantity-selector-left-button"]')
+      .first();
+
     // Main product image (the visible gallery image). On desktop it sits inside
     // a zoom container that also holds the wishlist button; mobile uses a plain
     // gallery, so the image is located generically for both.
@@ -127,6 +148,42 @@ class ProductPage {
     const before = await this.getMainImageSrc();
     await this.galleryThumbnails.nth(index).click();
     await expect.poll(async () => this.getMainImageSrc(), { timeout: 15_000 }).not.toBe(before);
+  }
+
+  async getCurrentPrice() {
+    return (await this.currentPrice.innerText()).trim();
+  }
+
+  async getListingPrice() {
+    return (await this.listingPrice.innerText()).trim();
+  }
+
+  /**
+   * Assert the price block: the struck "from" price, the current price, the
+   * discount badge, the installment highlight and the Pix-discount text.
+   */
+  async expectPriceBlock() {
+    await expect(this.listingPrice).toBeVisible();
+    await expect(this.currentPrice).toBeVisible();
+    await expect(this.currentPrice).toHaveText(/R\$\s*[\d.,]+/);
+    await expect(this.discountBadge).toBeVisible();
+    await expect(this.installmentHighlight).toBeVisible();
+    await expect(this.installmentHighlight).toHaveText(/\d+x de R\$\s*[\d.,]+/i);
+    await expect(this.pixText).toBeVisible();
+  }
+
+  /** @returns {Promise<number>} the current quantity from the selector input. */
+  async getQuantity() {
+    return parseInt(await this.quantityInput.inputValue(), 10) || 0;
+  }
+
+  /**
+   * Increment the quantity and wait for the input to reflect the new value.
+   */
+  async incrementQuantity() {
+    const before = await this.getQuantity();
+    await this.incrementQuantityButton.click();
+    await expect(this.quantityInput).toHaveValue(String(before + 1));
   }
 
   /**

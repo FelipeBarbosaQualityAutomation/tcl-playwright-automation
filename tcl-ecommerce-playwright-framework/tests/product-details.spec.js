@@ -22,6 +22,28 @@ test.describe('Loja TCL — product details (PDP)', () => {
 
     // The image gallery and its thumbnail selector are present.
     await product.expectGallery();
+
+    // Price block: from/to price, discount badge, installments and Pix text.
+    await product.expectPriceBlock();
+  });
+
+  test('increments the quantity with the selector', async ({ page }) => {
+    const home = new HomePage(page);
+    const results = new SearchResultsPage(page);
+    const product = new ProductPage(page);
+
+    await home.goto();
+    await home.search(TERM);
+    await results.expectLoaded(TERM);
+    await results.openFirstProduct();
+    await product.expectProductDetails();
+
+    // Starts at 1 with the decrement disabled; incrementing enables it.
+    expect(await product.getQuantity()).toBe(1);
+    await expect(product.decrementQuantityButton).toBeDisabled();
+    await product.incrementQuantity();
+    expect(await product.getQuantity()).toBe(2);
+    await expect(product.decrementQuantityButton).toBeEnabled();
   });
 
   test('switches the main image when selecting a gallery thumbnail', async ({ page }, testInfo) => {
