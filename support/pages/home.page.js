@@ -1,9 +1,12 @@
+const { CookieConsentPage } = require('./cookie-consent.page');
+
 class HomePage {
   /**
    * @param {import('@playwright/test').Page} page
    */
   constructor(page) {
     this.page = page;
+    this.cookies = new CookieConsentPage(page);
     // Mobile: search-input | Desktop: fs-search-input
     this.searchInput = page
       .locator(
@@ -13,7 +16,7 @@ class HomePage {
     // FastStore Image: <a><div><img alt="Logo TCL" data-fs-image="true" /></a>
     this.logoImage = page.getByRole('img', { name: 'Logo TCL' }).first();
     this.logo = page.getByRole('link', { name: 'Logo TCL' }).first();
-    this.acceptCookies = page.getByRole('button', { name: 'Aceitar tudo' });
+    this.acceptCookies = this.cookies.acceptAll;
   }
 
   async goto() {
@@ -23,10 +26,7 @@ class HomePage {
   }
 
   async dismissCookiesIfPresent() {
-    const btn = this.acceptCookies;
-    if (await btn.isVisible().catch(() => false)) {
-      await btn.click();
-    }
+    await this.cookies.acceptIfVisible();
   }
 
   async search(term) {

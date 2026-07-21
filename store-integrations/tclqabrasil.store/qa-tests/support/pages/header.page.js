@@ -1,3 +1,5 @@
+const { CookieConsentPage } = require('./cookie-consent.page');
+
 /**
  * Navbar / header (desktop + mobile FastStore).
  * Mobile uses NavBar_SearchMobile with data-testid="search-input".
@@ -8,6 +10,7 @@ class HeaderPage {
    */
   constructor(page) {
     this.page = page;
+    this.cookies = new CookieConsentPage(page);
 
     this.header = page.getByTestId('fs-navbar-header');
     this.logoImage = page.getByRole('img', { name: 'Logo TCL' }).first();
@@ -30,7 +33,7 @@ class HeaderPage {
     this.mobileMenuButton = page.locator('button:has(img[src*="menu-mobile"])');
     this.mobileMenuModal = page.getByTestId('fs-modal');
 
-    this.acceptCookies = page.getByRole('button', { name: 'Aceitar tudo' });
+    this.acceptCookies = this.cookies.acceptAll;
   }
 
   async gotoHome() {
@@ -40,9 +43,7 @@ class HeaderPage {
   }
 
   async dismissCookiesIfPresent() {
-    if (await this.acceptCookies.isVisible().catch(() => false)) {
-      await this.acceptCookies.click();
-    }
+    await this.cookies.acceptIfVisible();
   }
 
   async searchFor(term) {
