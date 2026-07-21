@@ -31,6 +31,24 @@ class ProductShelfPage {
     this.bullets = this.root.locator('[data-testid="fs-carousel-bullets-bullet"]');
   }
 
+  /**
+   * Resolve shelf by section heading (CMS title), e.g. /ELETRODOMÉSTICOS/i.
+   * @param {import('@playwright/test').Page} page
+   * @param {RegExp|string} titlePattern
+   */
+  static async fromHeading(page, titlePattern) {
+    const section = page
+      .locator('section.section-product-shelf')
+      .filter({ hasText: titlePattern })
+      .first();
+    if ((await section.count()) === 0) return null;
+    const carousel = section.locator('[data-testid="fs-carousel"], [data-fs-carousel]').first();
+    const id = (await carousel.getAttribute('id')) || 'fs-carousel';
+    const shelf = new ProductShelfPage(page, id);
+    shelf.section = section;
+    return shelf;
+  }
+
   async scrollIntoView() {
     await this.root.scrollIntoViewIfNeeded();
   }
