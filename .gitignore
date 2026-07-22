@@ -11,3 +11,6 @@ playwright/.cache/
 # Allure
 allure-results/
 allure-report/
+
+# Playwright MCP artifacts
+.playwright-mcp/
