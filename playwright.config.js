@@ -52,6 +52,8 @@ module.exports = defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: reporters,
+  // Bootstrap opcional de auth/storage (estender global.setup.js conforme necessário)
+  globalSetup: require.resolve('./global.setup.js'),
   use: {
     baseURL,
     // Compatível com seletores FastStore (data-testid="fs-...")
@@ -77,6 +79,16 @@ module.exports = defineConfig({
       use: {
         ...devices['Pixel 7'],
         viewport: { width: 412, height: 915 },
+      },
+    },
+    {
+      // Roda apenas testes com tag @smoke
+      name: 'smoke',
+      grep: /@smoke\b/,
+      testIgnore: /\.mobile\.spec\.js$/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1920, height: 1080 },
       },
     },
   ],

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Reorganized suite into enterprise layout (`pages/`, `components/`, domain `tests/*`)
+- Environment selection via `ENV=QA|PROD` (default QA) in `data/environments.js`
+- Added Playwright project `smoke` (`grep: /@smoke/`) and `global.setup.js`
+- Specs now carry at least two tags (e.g. `@smoke @desktop`)
+
 ### Added
 
 - Base limpa Playwright em JavaScript puro

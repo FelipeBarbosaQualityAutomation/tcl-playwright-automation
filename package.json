@@ -11,6 +11,7 @@
     "test:debug": "npx playwright test --debug",
     "test:desktop": "npx playwright test --project=desktop",
     "test:mobile": "npx playwright test --project=mobile",
+    "test:smoke": "npx playwright test --project=smoke",
     "test:qa": "ENV=qa npx playwright test",
     "test:prod": "ENV=prod npx playwright test",
     "report": "npx playwright show-report",
