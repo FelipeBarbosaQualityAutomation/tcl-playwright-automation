@@ -22,6 +22,7 @@ jobs:
       matrix:
         project: [desktop, mobile]
     env:
+      ENV: QA
       BASE_URL: ${{ secrets.BASE_URL }}
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
       ALLURE_REPORT_URL: ${{ secrets.ALLURE_REPORT_URL }}

@@ -1,7 +1,10 @@
 const { defineConfig, devices } = require('@playwright/test');
 require('dotenv').config();
 
-const baseURL = process.env.BASE_URL || process.env.VTEX_WORKSPACE || 'https://www.lojatcl.com.br';
+const { getBaseURL, getEnvName } = require('./data/environments');
+
+const baseURL = getBaseURL();
+const envName = getEnvName();
 
 const reporters = [
   ['list'],
@@ -13,6 +16,7 @@ const reporters = [
       outputFolder: process.env.ALLURE_RESULTS_DIR || 'allure-results',
       suiteTitle: false,
       environmentInfo: {
+        ENV: envName,
         BASE_URL: baseURL,
         NODE_VERSION: process.version,
         CI: process.env.CI ? 'true' : 'false',
@@ -21,8 +25,6 @@ const reporters = [
   ],
 ];
 
-// Slack summary is decoupled from Allure HTML generation.
-// Enable with SLACK_BOT_USER_OAUTH_TOKEN + SLACK_CHANNEL_ID (or SLACK_WEBHOOK_URL via custom script).
 if (process.env.SLACK_BOT_USER_OAUTH_TOKEN && process.env.SLACK_CHANNEL_ID) {
   reporters.push([
     './node_modules/playwright-slack-report/dist/src/SlackReporter.js',
@@ -31,6 +33,7 @@ if (process.env.SLACK_BOT_USER_OAUTH_TOKEN && process.env.SLACK_CHANNEL_ID) {
       sendResults: 'always',
       showInThread: true,
       meta: [
+        { key: 'ENV', value: envName },
         { key: 'Base URL', value: baseURL },
         { key: 'Project', value: process.env.PLAYWRIGHT_PROJECT || 'all' },
       ],
@@ -47,10 +50,11 @@ module.exports = defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: reporters,
+  // Optional auth/storage state bootstrap (extend global.setup.js as needed)
+  globalSetup: require.resolve('./global.setup.js'),
   use: {
     baseURL,
     trace: 'on-first-retry',
-    // Keep attachments lean for CI storage / Allure uploads
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     actionTimeout: 15_000,
@@ -70,6 +74,16 @@ module.exports = defineConfig({
       use: {
         ...devices['Pixel 7'],
         viewport: { width: 412, height: 915 },
+      },
+    },
+    {
+      // Runs only tests tagged @smoke (title and/or testInfo tags)
+      name: 'smoke',
+      grep: /@smoke\b/,
+      testIgnore: /\.mobile\.spec\.js$/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1920, height: 1080 },
       },
     },
   ],

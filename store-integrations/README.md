@@ -34,7 +34,8 @@ yarn qa:test:desktop
 
 Ou abra um **Cloud Agent** em cada repo da `quality-digital` e peça para aplicar o conteúdo desta pasta.
 
-## Segurança
+## Store integrations
 
-- Nenhum arquivo em `src/` foi modificado.
-- Suite QA é camada apartada.
+Pacotes em [`store-integrations/`](store-integrations/) ainda usam o layout legado
+(`qa-tests/support/pages`). Re-sincronize com a estrutura enterprise (`pages/`,
+`components/`, `tests/<domain>/`) após validar esta branch.

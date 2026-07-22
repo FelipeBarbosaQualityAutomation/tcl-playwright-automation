@@ -1,106 +1,61 @@
-# TCL Brasil — Playwright E2E
+# TCL Brasil — Playwright E2E (enterprise layout)
 
-Automação end-to-end com **Playwright** em **JavaScript** para o e-commerce TCL Brasil.
+Automação end-to-end com **Playwright** em **JavaScript (CommonJS)** para o e-commerce TCL Brasil (VTEX FastStore).
 
-## Requisitos
+## Ambientes
 
-- Node.js >= 18.18
-- npm 10.x
+| `ENV`          | `baseURL` padrão               |
+| -------------- | ------------------------------ |
+| `QA` (default) | `https://tclsempqa.myvtex.com` |
+| `PROD`         | `https://www.lojatcl.com.br`   |
 
-## Instalação
-
-```bash
-npm ci
-npx playwright install --with-deps chromium
-cp .env.example .env
-```
-
-## Variáveis de ambiente
-
-```env
-BASE_URL=https://www.lojatcl.com.br
-```
-
-## Scripts
-
-| Comando                   | Descrição                          |
-| ------------------------- | ---------------------------------- |
-| `npm test`                | Executa todos os testes            |
-| `npm run test:ui`         | Abre o Playwright UI Mode          |
-| `npm run test:debug`      | Executa em modo debug              |
-| `npm run test:desktop`    | Projeto desktop (1920x1080)        |
-| `npm run test:mobile`     | Projeto mobile (Pixel 7)           |
-| `npm run report`          | Abre o relatório HTML Playwright   |
-| `npm run allure:generate` | Sanitiza `_prompt-*` + gera Allure |
-| `npm run allure:open`     | Gera e abre Allure HTML            |
-| `npm run slack:notify`    | Envia resumo para Slack (webhook)  |
-| `npm run lint`            | ESLint                             |
-| `npm run format`          | Prettier                           |
-
-## Allure + Slack
-
-Allure (HTML) e Slack (resumo) são **desacoplados** de propósito.
+`BASE_URL` (se definido) sobrescreve o mapa de `ENV`.
 
 ```bash
-npm test
-npm run allure:generate
-npm run allure:open
-SLACK_WEBHOOK_URL=... npm run slack:notify
+ENV=QA npm test
+ENV=PROD npm run test:smoke
 ```
-
-Detalhes, bugs conhecidos (`_prompt-0`, anexos, expect duplicado, screenDiff) e mitigations: [`docs/allure-slack.md`](docs/allure-slack.md).
-
-Secrets úteis no CI: `BASE_URL`, `SLACK_WEBHOOK_URL`, `ALLURE_REPORT_URL`.
 
 ## Estrutura
 
 ```text
-|-- tests/
-|   |-- api/
-|   |   `-- search.spec.js
-|   |-- ui/
-|       `-- home.spec.js
-|-- fixtures/
-|   `-- home.json
-|-- support/
-|   `-- pages/
-|       `-- home.page.js
-|-- playwright.config.js
-|-- package.json
+tests/           # specs por domínio (auth, home, plp, pdp, minicart, …)
+pages/           # Page Objects de views principais (ex.: HomePage.js)
+components/      # POM modular reutilizável (Header, Footer, MiniCart, …)
+fixtures/        # massa estática
+utils/           # utilitários genéricos
+data/            # environments / variáveis por ambiente
+api/             # helpers de request
+helpers/         # helpers de lógica de teste
+constants/       # strings/seletores fixos
+global.setup.js  # bootstrap (auth/state futuro)
+playwright.config.js
 ```
 
-## Como rodar
+## Scripts
 
-```bash
-# Suite completa
-npm test
+| Comando                         | Descrição              |
+| ------------------------------- | ---------------------- |
+| `npm test`                      | Suite completa         |
+| `npm run test:desktop`          | Project desktop        |
+| `npm run test:mobile`           | Project mobile         |
+| `npm run test:smoke`            | Apenas testes `@smoke` |
+| `npm run test:qa` / `test:prod` | Força ENV              |
+| `npm run allure:generate`       | Sanitiza + gera Allure |
+| `npm run slack:notify`          | Resumo Slack           |
 
-# Apenas desktop
-npm run test:desktop
+## Tags
 
-# Apenas mobile
-npm run test:mobile
+Todo spec deve carregar ao menos duas tags no título, ex.: `@smoke @desktop`.
 
-# Um arquivo específico
-npx playwright test tests/ui/home.spec.js
-```
+O project `smoke` usa `grep: /@smoke\\b/`.
 
-## Integração nos repositórios FastStore (Directory A)
+## Requisitos
 
-Os pacotes em [`store-integrations/`](store-integrations/) aplicam a camada isolada `qa-tests/` nos zips das lojas:
+- Node.js >= 18.18
+- `npm ci && npx playwright install --with-deps chromium`
+- `cp .env.example .env`
 
-| Pasta                                   | Ambiente | `BASE_URL` padrão                    |
-| --------------------------------------- | -------- | ------------------------------------ |
-| `store-integrations/tclqabrasil.store/` | QA       | `https://www.adminqa.lojatcl.com.br` |
-| `store-integrations/tclbrasil.store/`   | Produção | `https://www.lojatcl.com.br`         |
+## Store integrations
 
-Copie o conteúdo de cada pasta para o respectivo repositório `quality-digital/*`, rode `yarn` e abra o PR. Detalhes: [`store-integrations/README.md`](store-integrations/README.md).
-
-## Convenção de commits
-
-```text
-feat: descrição
-fix: descrição
-test: descrição
-docs: descrição
-```
+Pacotes em `store-integrations/` ainda refletem o layout anterior (`qa-tests/`). Re-sincronize após estabilizar esta estrutura enterprise.
