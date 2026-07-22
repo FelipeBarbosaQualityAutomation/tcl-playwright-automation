@@ -11,11 +11,8 @@ const SOCIAL = [
   { name: 'X', href: /x\.com\/TCL_OficialBR/i },
 ];
 
-/** Logos currently published in Prod CMS payment strip. */
+/** Logos publicados no rodapé (Formas de Pagamento) — sem boleto (removido do CMS). */
 const PAYMENTS = ['visa', 'master_card', 'american_express', 'elo', 'dinners_club', 'pix'];
-
-/** Optional CMS payment icons — soft-checked when published. */
-const OPTIONAL_PAYMENTS = ['boleto'];
 
 test.describe('Footer mobile', () => {
   test.beforeEach(async ({ page }) => {
@@ -47,18 +44,6 @@ test.describe('Footer mobile', () => {
 
     for (const alt of PAYMENTS) {
       await expect(footer.paymentLogo(alt)).toBeVisible();
-    }
-
-    for (const alt of OPTIONAL_PAYMENTS) {
-      const logo = footer.paymentLogo(alt);
-      if ((await logo.count()) > 0) {
-        await expect(logo).toBeVisible();
-      } else {
-        test.info().annotations.push({
-          type: 'note',
-          description: `optional payment logo "${alt}" not published in CMS`,
-        });
-      }
     }
   });
 
