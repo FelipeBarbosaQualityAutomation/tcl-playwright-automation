@@ -1,29 +1,35 @@
 /**
- * Environment URLs for TCL Brasil FastStore.
- * Override any URL with process.env.BASE_URL when needed.
+ * URLs de ambiente do FastStore TCL Brasil.
+ * Qualquer URL pode ser sobrescrita com process.env.BASE_URL.
  */
 const ENVIRONMENTS = {
-  QA: 'https://tclsempqa.myvtex.com',
-  PROD: 'https://www.lojatcl.com.br',
+  qa: 'https://tclsempqa.myvtex.com',
+  prod: 'https://www.lojatcl.com.br',
 };
 
 /**
- * Resolve active environment from ENV (default: QA).
- * @returns {'QA'|'PROD'|string}
+ * Nome do ambiente ativo (default: qa).
+ * Aceita ENV=qa|prod (case-insensitive) e aliases QA/PROD.
+ * @returns {'qa'|'prod'|string}
  */
 function getEnvName() {
-  const raw = (process.env.ENV || 'QA').trim().toUpperCase();
-  return raw || 'QA';
+  const raw = (process.env.ENV || 'qa').trim().toLowerCase();
+  if (raw === 'production' || raw === 'prd') return 'prod';
+  if (raw === 'quality' || raw === 'homolog' || raw === 'hml') return 'qa';
+  return raw || 'qa';
 }
 
 /**
- * Resolve baseURL for Playwright.
- * Priority: BASE_URL > ENV map > QA default.
+ * Resolve a baseURL do Playwright.
+ * Prioridade: BASE_URL > mapa ENV > default QA.
+ * @returns {string}
  */
 function getBaseURL() {
-  if (process.env.BASE_URL) return process.env.BASE_URL.replace(/\/$/, '');
+  if (process.env.BASE_URL) {
+    return process.env.BASE_URL.replace(/\/$/, '');
+  }
   const envName = getEnvName();
-  return ENVIRONMENTS[envName] || ENVIRONMENTS.QA;
+  return ENVIRONMENTS[envName] || ENVIRONMENTS.qa;
 }
 
 module.exports = {

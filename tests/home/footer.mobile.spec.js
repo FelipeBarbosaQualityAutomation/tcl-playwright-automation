@@ -11,13 +11,13 @@ const SOCIAL = [
   { name: 'X', href: /x\.com\/TCL_OficialBR/i },
 ];
 
+/** Logos publicados no rodapé — sem boleto (não existe no CMS). */
 const PAYMENTS = [
   'visa',
   'master_card',
   'american_express',
   'elo',
   'dinners_club',
-  'boleto',
   'pix',
 ];
 

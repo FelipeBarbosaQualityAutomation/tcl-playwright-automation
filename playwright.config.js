@@ -25,6 +25,8 @@ const reporters = [
   ],
 ];
 
+// Notificação Slack desacoplada da geração do HTML Allure.
+// Ative com SLACK_BOT_USER_OAUTH_TOKEN + SLACK_CHANNEL_ID (ou SLACK_WEBHOOK_URL via script).
 if (process.env.SLACK_BOT_USER_OAUTH_TOKEN && process.env.SLACK_CHANNEL_ID) {
   reporters.push([
     './node_modules/playwright-slack-report/dist/src/SlackReporter.js',
@@ -50,11 +52,14 @@ module.exports = defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: reporters,
-  // Optional auth/storage state bootstrap (extend global.setup.js as needed)
+  // Bootstrap opcional de auth/storage (estender global.setup.js conforme necessário)
   globalSetup: require.resolve('./global.setup.js'),
   use: {
     baseURL,
+    // Compatível com seletores FastStore (data-testid="fs-...")
+    testIdAttribute: 'data-testid',
     trace: 'on-first-retry',
+    // Anexos enxutos para CI / upload Allure
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     actionTimeout: 15_000,
@@ -77,7 +82,7 @@ module.exports = defineConfig({
       },
     },
     {
-      // Runs only tests tagged @smoke (title and/or testInfo tags)
+      // Roda apenas testes com tag @smoke
       name: 'smoke',
       grep: /@smoke\b/,
       testIgnore: /\.mobile\.spec\.js$/,
