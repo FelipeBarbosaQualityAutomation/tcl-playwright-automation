@@ -59,6 +59,7 @@ module.exports = defineConfig({
   projects: [
     {
       name: 'desktop',
+      testIgnore: /\.mobile\.spec\.js$/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1920, height: 1080 },
