@@ -11,15 +11,8 @@ const SOCIAL = [
   { name: 'X', href: /x\.com\/TCL_OficialBR/i },
 ];
 
-const PAYMENTS = [
-  'visa',
-  'master_card',
-  'american_express',
-  'elo',
-  'dinners_club',
-  'boleto',
-  'pix',
-];
+/** Logos publicados no rodapé (Formas de Pagamento) — sem boleto (removido do CMS). */
+const PAYMENTS = ['visa', 'master_card', 'american_express', 'elo', 'dinners_club', 'pix'];
 
 test.describe('Footer mobile', () => {
   test.beforeEach(async ({ page }) => {

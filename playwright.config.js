@@ -1,7 +1,10 @@
 const { defineConfig, devices } = require('@playwright/test');
 require('dotenv').config();
 
-const baseURL = process.env.BASE_URL || process.env.VTEX_WORKSPACE || 'https://www.lojatcl.com.br';
+const { getBaseURL, getEnvName } = require('./data/environments');
+
+const baseURL = getBaseURL();
+const envName = getEnvName();
 
 const reporters = [
   ['list'],
@@ -13,6 +16,7 @@ const reporters = [
       outputFolder: process.env.ALLURE_RESULTS_DIR || 'allure-results',
       suiteTitle: false,
       environmentInfo: {
+        ENV: envName,
         BASE_URL: baseURL,
         NODE_VERSION: process.version,
         CI: process.env.CI ? 'true' : 'false',
@@ -21,8 +25,8 @@ const reporters = [
   ],
 ];
 
-// Slack summary is decoupled from Allure HTML generation.
-// Enable with SLACK_BOT_USER_OAUTH_TOKEN + SLACK_CHANNEL_ID (or SLACK_WEBHOOK_URL via custom script).
+// Notificação Slack desacoplada da geração do HTML Allure.
+// Ative com SLACK_BOT_USER_OAUTH_TOKEN + SLACK_CHANNEL_ID (ou SLACK_WEBHOOK_URL via script).
 if (process.env.SLACK_BOT_USER_OAUTH_TOKEN && process.env.SLACK_CHANNEL_ID) {
   reporters.push([
     './node_modules/playwright-slack-report/dist/src/SlackReporter.js',
@@ -31,6 +35,7 @@ if (process.env.SLACK_BOT_USER_OAUTH_TOKEN && process.env.SLACK_CHANNEL_ID) {
       sendResults: 'always',
       showInThread: true,
       meta: [
+        { key: 'ENV', value: envName },
         { key: 'Base URL', value: baseURL },
         { key: 'Project', value: process.env.PLAYWRIGHT_PROJECT || 'all' },
       ],
@@ -49,8 +54,10 @@ module.exports = defineConfig({
   reporter: reporters,
   use: {
     baseURL,
+    // Compatível com seletores FastStore (data-testid="fs-...")
+    testIdAttribute: 'data-testid',
     trace: 'on-first-retry',
-    // Keep attachments lean for CI storage / Allure uploads
+    // Anexos enxutos para CI / upload Allure
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     actionTimeout: 15_000,
