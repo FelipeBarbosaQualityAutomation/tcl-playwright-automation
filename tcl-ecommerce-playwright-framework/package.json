@@ -1,0 +1,21 @@
+{
+  "name": "tcl-ecommerce-playwright-framework",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright E2E framework (JavaScript, Page Object Model) for the Loja TCL e-commerce journey: product search, product details, add to cart and checkout.",
+  "engines": {
+    "node": ">=18.18"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:desktop": "playwright test --project=desktop",
+    "test:mobile": "playwright test --project=mobile",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0"
+  }
+}

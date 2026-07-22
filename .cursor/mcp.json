@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest", "--browser", "chromium"]
+    },
+    "playwright-mcp": {
+      "command": "npx",
+      "args": ["-y", "playwright-mcp"]
+    }
+  }
+}
