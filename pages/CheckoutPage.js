@@ -18,17 +18,38 @@ class CheckoutPage {
     this.document = page.locator('#client-document');
     this.phone = page.locator('#client-phone');
     this.newsletter = page.locator('#opt-in-newsletter, input[name*="newsletter" i]').first();
-    this.goToShipping = page.locator('#go-to-shipping');
+    this.goToShipping = page.locator('#go-to-shipping').locator('visible=true');
+    this.goToPayment = page
+      .getByRole('button', { name: /ir para o pagamento/i })
+      .or(page.locator('#go-to-payment').locator('visible=true'))
+      .first();
 
-    this.shipPostalCode = page.locator('#ship-postalCode, input[name="postalCode"]').first();
-    this.shipReceiverName = page.locator('#ship-receiverName, input[name="receiverName"]').first();
-    this.shipNumber = page.locator('#ship-number, input[name="number"]').first();
-    this.shipComplement = page.locator('#ship-complement, input[name="complement"]').first();
-    this.goToPayment = page.locator('#go-to-payment');
+    this.shipPostalCode = page
+      .locator('#ship-postalCode, input[name="postalCode"]')
+      .locator('visible=true')
+      .first();
+    this.shipReceiverName = page
+      .locator('#ship-receiverName, input[name="receiverName"]')
+      .locator('visible=true')
+      .first();
+    this.shipNumber = page
+      .locator('#ship-number, input[name="number"]')
+      .locator('visible=true')
+      .first();
+    this.shipComplement = page
+      .locator('#ship-complement, input[name="complement"]')
+      .locator('visible=true')
+      .first();
+    this.shippingOption = page
+      .locator(
+        '.vtex-shipping-preview-0-x-leanShippingOption, .shp-method-option, input[type="radio"][name*="delivery"]'
+      )
+      .first();
 
     this.pixOption = page
-      .locator('#payment-group-instantPaymentPaymentGroup, a.payment-group-item')
-      .filter({ hasText: /pix/i })
+      .locator('#payment-group-instantPaymentPaymentGroup')
+      .or(page.locator('a.payment-group-item').filter({ hasText: /pix/i }))
+      .locator('visible=true')
       .first();
 
     this.firstNameAlert = page
@@ -64,7 +85,7 @@ class CheckoutPage {
 
   async clickPreEmailContinue() {
     await this.preEmailButton.click();
-    await expect(this.firstName.or(this.goToShipping)).toBeVisible({ timeout: 30_000 });
+    await expect(this.firstName).toBeVisible({ timeout: 30_000 });
   }
 
   async typeFirstName(value) {
@@ -115,11 +136,25 @@ class CheckoutPage {
   async typeStreetNumber(number = '123') {
     await expect(this.shipNumber).toBeVisible({ timeout: 20_000 });
     await this.shipNumber.fill(number);
+    // Wait for shipping options / address validation to settle.
+    await this.page.waitForTimeout(1500);
+    const option = this.page
+      .locator(
+        '.shp-method-option, [class*="leanShippingOption"], .vtex-omnishipping-1-x-leanShippingText'
+      )
+      .locator('visible=true')
+      .first();
+    if (await option.isVisible().catch(() => false)) {
+      await option.click().catch(() => {});
+    }
   }
 
   async clickGoToPayment() {
+    await expect(this.goToPayment).toBeVisible({ timeout: 30_000 });
     await this.goToPayment.click();
-    await expect(this.pixOption.or(this.page.locator('.payment-group'))).toBeVisible({
+    await expect(
+      this.pixOption.or(this.page.locator('.payment-group').locator('visible=true')).first()
+    ).toBeVisible({
       timeout: 45_000,
     });
   }

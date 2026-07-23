@@ -31,7 +31,7 @@ test.describe('[PDP] Product Detail Page @desktop @pdp', () => {
     const pdp = new ProductPage(page);
     await pdp.goto(products.product01.url);
     await pdp.expectLoaded();
-    await pdp.calculateShipping(addressData[2].zipCode);
+    await pdp.calculateShipping(addressData[2].zipCode, { expectOptions: false });
     await pdp.expectShippingUnavailable();
   });
 
@@ -92,7 +92,7 @@ test.describe('[PDP] Product Detail Page @desktop @pdp', () => {
 
     const email = `qa+${Date.now()}@mailinator.com`;
     await pdp.submitNotifyMe('QA', email);
-    await expect(page.getByText(/cadastr|obrigad|sucesso|notifica/i)).toBeVisible({
+    await expect(page.getByRole('heading', { name: /registrado com sucesso/i })).toBeVisible({
       timeout: 15_000,
     });
   });

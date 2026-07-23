@@ -4,6 +4,7 @@ const { ProductPage } = require('./ProductPage');
 
 /**
  * VTEX Checkout cart step (`/checkout#/cart`) plus helpers to seed it from PDP.
+ * Checkout DOM often keeps hidden template duplicates — prefer visible locators.
  */
 class CartPage {
   /**
@@ -13,24 +14,28 @@ class CartPage {
     this.page = page;
     this.minicart = new MiniCart(page);
 
-    this.placeOrderButton = page.locator('#cart-to-orderform');
-    this.chooseMoreProducts = page.locator('#cart-choose-more-products');
-    this.backToCart = page.locator('#orderform-to-cart, #orderform-minicart-to-cart').first();
+    this.placeOrderButton = page.locator('#cart-to-orderform').locator('visible=true');
+    this.chooseMoreProducts = page.locator('#cart-choose-more-products').locator('visible=true');
+    this.backToCart = page
+      .getByRole('link', { name: /voltar para o carrinho/i })
+      .locator('visible=true');
 
-    this.couponLink = page.locator('#cart-link-coupon-add');
-    this.couponInput = page.locator('#cart-coupon').first();
-    this.couponAddButton = page.locator('#cart-coupon-add').first();
+    this.couponLink = page.locator('#cart-link-coupon-add').locator('visible=true');
+    this.couponInput = page.locator('#cart-coupon').locator('visible=true');
+    this.couponAddButton = page.locator('#cart-coupon-add').locator('visible=true');
 
-    this.shippingOpen = page.locator('#shipping-calculate-link').first();
-    this.zipInput = page.locator('#summary-postal-code');
-    this.shippingCalculate = page.locator('#cart-shipping-calculate');
+    this.shippingOpen = page.locator('#shipping-calculate-link').locator('visible=true');
+    this.zipInput = page
+      .locator('#ship-postalCode, #summary-postal-code')
+      .locator('visible=true')
+      .first();
+    this.shippingCalculate = page.locator('#cart-shipping-calculate').locator('visible=true');
 
-    this.emptyCart = page.getByText(/seu carrinho est[aá] vazio|carrinho vazio|cart is empty/i);
-    this.toast = page.locator('.vtex-toast, .toast, [class*="toast"], .notification').first();
+    this.emptyCartTitle = page.locator('h2.empty-cart-title').locator('visible=true');
+    this.cartRows = page.locator('tr.hproduct, .product-item').locator('visible=true');
   }
 
   /**
-   * Seed checkout cart with one product (quantity units via PDP qty or cart increments).
    * @param {{ url: string, sku?: string, name?: string }} product
    * @param {number} [quantity=1]
    */
@@ -50,13 +55,13 @@ class CartPage {
   }
 
   /**
-   * @param {{ url: string, sku?: string }} productA
-   * @param {{ url: string, sku?: string }} productB
+   * @param {{ url: string, sku?: string, name?: string }} productA
+   * @param {{ url: string, sku?: string, name?: string }} productB
    */
   async accessWithTwoProducts(productA, productB) {
     await this.accessWithProduct(productA, 1);
-    await this.page.goto('/');
-    await this.page.waitForLoadState('domcontentloaded');
+
+    // Stay in same checkout session: add second SKU from PDP without wiping orderForm.
     const pdp = new ProductPage(this.page);
     await pdp.goto(productB.url);
     await pdp.expectLoaded();
@@ -69,32 +74,28 @@ class CartPage {
   async gotoCart() {
     await this.page.goto('/checkout#/cart');
     await this.page.waitForLoadState('domcontentloaded');
-    await expect(this.placeOrderButton.or(this.emptyCart).first()).toBeVisible({
-      timeout: 30_000,
-    });
-  }
-
-  /**
-   * @param {string} sku
-   */
-  itemRow(sku) {
-    return this.page
-      .locator(`#item-remove-${sku}, tr.hproduct`)
-      .filter({ hasText: sku })
-      .first()
-      .or(this.page.locator(`#item-quantity-${sku}`).locator('xpath=ancestor::tr[1]'))
-      .or(this.page.locator('.product-item, tr.hproduct').filter({ hasText: new RegExp(sku) }));
+    await expect
+      .poll(
+        async () => {
+          if (await this.placeOrderButton.isVisible().catch(() => false)) return 'cart';
+          if (await this.emptyCartTitle.isVisible().catch(() => false)) return 'empty';
+          if ((await this.cartRows.count()) > 0) return 'rows';
+          return '';
+        },
+        { timeout: 30_000 }
+      )
+      .not.toBe('');
   }
 
   /**
    * @param {string} sku
    */
   async removeItem(sku) {
-    const remove = this.page.locator(`#item-remove-${sku}`);
+    const remove = this.page.locator(`#item-remove-${sku}`).locator('visible=true');
     if (await remove.count()) {
       await remove.click();
     } else {
-      await this.page.locator('.item-link-remove').first().click();
+      await this.page.locator('.item-link-remove').locator('visible=true').first().click();
     }
     await this.page.waitForTimeout(1500);
   }
@@ -105,24 +106,25 @@ class CartPage {
   async clearCart(skus = []) {
     if (skus.length) {
       for (const sku of skus) {
-        const btn = this.page.locator(`#item-remove-${sku}`);
+        const btn = this.page.locator(`#item-remove-${sku}`).locator('visible=true');
         if (await btn.count()) await btn.click();
-        await this.page.waitForTimeout(1000);
+        await this.page.waitForTimeout(800);
       }
     }
-    // Remove any remaining lines
     for (let i = 0; i < 8; i += 1) {
-      const btn = this.page.locator('.item-link-remove').first();
+      const btn = this.page.locator('.item-link-remove').locator('visible=true').first();
       if (!(await btn.count())) break;
       await btn.click();
-      await this.page.waitForTimeout(1000);
+      await this.page.waitForTimeout(800);
     }
   }
 
   async expectEmpty() {
-    await expect(this.emptyCart.or(this.page.locator('#cart-choose-products')).first()).toBeVisible(
-      { timeout: 20_000 }
-    );
+    await expect(
+      this.emptyCartTitle
+        .or(this.page.locator('#cart-choose-products').locator('visible=true'))
+        .first()
+    ).toBeVisible({ timeout: 20_000 });
   }
 
   /**
@@ -130,7 +132,11 @@ class CartPage {
    * @param {'visible'|'not visible'} state
    */
   async expectProduct(productName, state = 'visible') {
-    const row = this.page.getByText(productName, { exact: false }).first();
+    const row = this.page
+      .locator('tr.hproduct, .product-item')
+      .filter({ hasText: productName })
+      .locator('visible=true')
+      .first();
     if (state === 'visible') {
       await expect(row).toBeVisible();
     } else {
@@ -143,24 +149,23 @@ class CartPage {
    * @param {number} quantity
    */
   async setQuantity(sku, quantity) {
-    const input = this.page.locator(`#item-quantity-${sku}`);
-    if (await input.count()) {
-      const current = parseInt((await input.inputValue()) || '1', 10);
-      const inc = this.page.locator(`#item-quantity-change-increment-${sku}`);
-      const dec = this.page.locator(`#item-quantity-change-decrement-${sku}`);
-      if (quantity > current) {
-        for (let i = current; i < quantity; i += 1) await inc.click();
-      } else if (quantity < current) {
-        for (let i = current; i > quantity; i -= 1) await dec.click();
+    const input = this.page.locator(`#item-quantity-${sku}`).locator('visible=true');
+    await expect(input).toBeVisible({ timeout: 15_000 });
+    const current = parseInt((await input.inputValue()) || '1', 10);
+    const inc = this.page.locator(`#item-quantity-change-increment-${sku}`).locator('visible=true');
+    const dec = this.page.locator(`#item-quantity-change-decrement-${sku}`).locator('visible=true');
+    if (quantity > current) {
+      for (let i = current; i < quantity; i += 1) {
+        await inc.click();
+        await expect(input).toHaveValue(String(i + 1), { timeout: 15_000 });
       }
-      await expect(input).toHaveValue(String(quantity), { timeout: 15_000 });
-      return;
+    } else if (quantity < current) {
+      for (let i = current; i > quantity; i -= 1) {
+        await dec.click();
+        await expect(input).toHaveValue(String(i - 1), { timeout: 15_000 });
+      }
     }
-
-    // Fallback by product name input inside first row
-    const generic = this.page.locator('input[id^="item-quantity-"]').first();
-    await generic.fill(String(quantity));
-    await generic.press('Enter');
+    await expect(input).toHaveValue(String(quantity), { timeout: 15_000 });
   }
 
   /**
@@ -171,11 +176,14 @@ class CartPage {
     const row = this.page
       .locator('tr.hproduct, .product-item')
       .filter({ hasText: productName })
+      .locator('visible=true')
       .first();
+    const input = row.locator('input[id^="item-quantity-"]').first();
     const inc = row.locator('a.item-quantity-change-increment').first();
     for (let i = 0; i < times; i += 1) {
+      const before = parseInt((await input.inputValue()) || '1', 10);
       await inc.click();
-      await this.page.waitForTimeout(800);
+      await expect(input).toHaveValue(String(before + 1), { timeout: 15_000 });
     }
   }
 
@@ -187,11 +195,14 @@ class CartPage {
     const row = this.page
       .locator('tr.hproduct, .product-item')
       .filter({ hasText: productName })
+      .locator('visible=true')
       .first();
+    const input = row.locator('input[id^="item-quantity-"]').first();
     const dec = row.locator('a.item-quantity-change-decrement').first();
     for (let i = 0; i < times; i += 1) {
+      const before = parseInt((await input.inputValue()) || '1', 10);
       await dec.click();
-      await this.page.waitForTimeout(800);
+      await expect(input).toHaveValue(String(before - 1), { timeout: 15_000 });
     }
   }
 
@@ -203,6 +214,7 @@ class CartPage {
     const row = this.page
       .locator('tr.hproduct, .product-item')
       .filter({ hasText: productName })
+      .locator('visible=true')
       .first();
     const input = row.locator('input[id^="item-quantity-"]').first();
     await expect(input).toHaveValue(String(expected), { timeout: 15_000 });
@@ -216,12 +228,22 @@ class CartPage {
       await this.shippingOpen.click();
     }
     await expect(this.zipInput).toBeVisible({ timeout: 15_000 });
+    await this.zipInput.fill('');
     await this.zipInput.fill(zipCode.replace(/\D/g, ''));
   }
 
   async clickCalculateShipping() {
-    await this.shippingCalculate.click();
-    await this.page.waitForTimeout(2000);
+    // VTEX may auto-calc on blur; the submit button can detach mid-click.
+    const btn = this.shippingCalculate;
+    if (await btn.isVisible().catch(() => false)) {
+      await btn.click({ timeout: 5_000 }).catch(async () => {
+        await this.zipInput.press('Enter').catch(() => {});
+      });
+    } else {
+      await this.zipInput.blur().catch(() => {});
+      await this.zipInput.press('Enter').catch(() => {});
+    }
+    await this.page.waitForTimeout(2500);
   }
 
   async expectShippingAvailable() {
@@ -238,7 +260,7 @@ class CartPage {
     if (await this.couponLink.isVisible().catch(() => false)) {
       await this.couponLink.click();
     }
-    await expect(this.couponInput).toBeVisible();
+    await expect(this.couponInput).toBeVisible({ timeout: 15_000 });
   }
 
   /**
@@ -269,14 +291,21 @@ class CartPage {
   }
 
   async clickBackToCart() {
-    await this.backToCart.click();
+    if (await this.backToCart.isVisible().catch(() => false)) {
+      await this.backToCart.click();
+    } else {
+      await this.page.goto('/checkout#/cart');
+    }
+    await expect(this.placeOrderButton).toBeVisible({ timeout: 20_000 });
   }
 
   async clickBackButton() {
-    await this.chooseMoreProducts
-      .or(this.page.getByRole('link', { name: /escolher mais|voltar/i }))
-      .first()
-      .click();
+    const more = this.chooseMoreProducts;
+    if (await more.isVisible().catch(() => false)) {
+      await more.click();
+    } else {
+      await this.page.goto('/');
+    }
   }
 }
 

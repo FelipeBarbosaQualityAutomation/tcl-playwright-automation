@@ -43,7 +43,7 @@ test.describe('[CRT] Cart @desktop @cart', () => {
   test('[CRT-004] Add item with four units @desktop @cart', async ({ page }) => {
     const cart = new CartPage(page);
     await cart.accessWithProduct(products.product01, 1);
-    await cart.incrementQuantityByName(products.product01.name, 3);
+    await cart.setQuantity(products.product01.sku, 4);
     await cart.expectQuantity(products.product01.name, 4);
   });
 

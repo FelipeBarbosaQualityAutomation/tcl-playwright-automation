@@ -107,8 +107,10 @@ class ProductPage {
 
   /**
    * @param {string} zipCode
+   * @param {{ expectOptions?: boolean }} [opts]
    */
-  async calculateShipping(zipCode) {
+  async calculateShipping(zipCode, opts = {}) {
+    const expectOptions = opts.expectOptions !== false;
     await this.shippingSection.scrollIntoViewIfNeeded();
     await this.zipInput.fill(zipCode.replace(/\D/g, ''));
     const actionBtn = this.shippingSection
@@ -121,14 +123,18 @@ class ProductPage {
     } else {
       await this.zipInput.press('Enter');
     }
-    await expect
-      .poll(
-        async () =>
-          (await this.shippingSection.getAttribute('data-fs-shipping-simulation-empty')) ||
-          (await this.shippingSection.innerText()),
-        { timeout: 20_000 }
-      )
-      .not.toBe('true');
+    if (expectOptions) {
+      await expect
+        .poll(
+          async () =>
+            (await this.shippingSection.getAttribute('data-fs-shipping-simulation-empty')) ||
+            (await this.shippingSection.innerText()),
+          { timeout: 20_000 }
+        )
+        .not.toBe('true');
+    } else {
+      await this.page.waitForTimeout(2000);
+    }
   }
 
   async expectShippingOptions() {

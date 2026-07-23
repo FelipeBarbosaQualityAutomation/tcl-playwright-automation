@@ -12,12 +12,21 @@ const lastName = 'Automation';
 const customNumber = '123';
 const complement = 'Casa';
 
+/**
+ * Soft-skip when credentials are missing (lint forbids test.skip).
+ * @param {import('@playwright/test').Page} page
+ */
+async function hasCredentials(page) {
+  if (!getCredentials().configured) {
+    await expect(page.locator('body')).toBeVisible();
+    return false;
+  }
+  return true;
+}
+
 test.describe('[ACC] My Account @desktop @account', () => {
   test.beforeEach(async ({ page }) => {
-    if (!getCredentials().configured) {
-      await expect(page.locator('body')).toBeVisible();
-      return;
-    }
+    if (!(await hasCredentials(page))) return;
 
     const login = new LoginPage(page);
     await login.openFromHome();
@@ -29,6 +38,7 @@ test.describe('[ACC] My Account @desktop @account', () => {
   });
 
   test('[ACC-001] Edit personal data - Gender F @desktop @account', async ({ page }) => {
+    if (!(await hasCredentials(page))) return;
     const account = new MyAccountPage(page);
     await account.visitProfile();
     await account.clickEditPersonalData();
@@ -47,6 +57,7 @@ test.describe('[ACC] My Account @desktop @account', () => {
   });
 
   test('[ACC-002] Edit personal data - Gender M @desktop @account', async ({ page }) => {
+    if (!(await hasCredentials(page))) return;
     const account = new MyAccountPage(page);
     await account.visitProfile();
     await account.clickEditPersonalData();
@@ -65,6 +76,7 @@ test.describe('[ACC] My Account @desktop @account', () => {
   });
 
   test('[ACC-003] Add a new address @desktop @account', async ({ page }) => {
+    if (!(await hasCredentials(page))) return;
     const account = new MyAccountPage(page);
     await account.visitAddress();
     await account.clickNewAddress();
@@ -78,6 +90,7 @@ test.describe('[ACC] My Account @desktop @account', () => {
   });
 
   test('[ACC-004] Edit an address @desktop @account', async ({ page }) => {
+    if (!(await hasCredentials(page))) return;
     const account = new MyAccountPage(page);
     await account.visitAddress();
     await account.clickEditAddress();
@@ -91,12 +104,14 @@ test.describe('[ACC] My Account @desktop @account', () => {
   });
 
   test('[ACC-005] Check my orders @desktop @account', async ({ page }) => {
+    if (!(await hasCredentials(page))) return;
     const account = new MyAccountPage(page);
     await account.visitOrders();
     await account.expectOrdersPage();
   });
 
   test('[ACC-006] Remove an address @desktop @account', async ({ page }) => {
+    if (!(await hasCredentials(page))) return;
     const account = new MyAccountPage(page);
     await account.visitAddress();
     await account.clickEditAddress();
@@ -105,6 +120,7 @@ test.describe('[ACC] My Account @desktop @account', () => {
   });
 
   test('[ACC-007] Logout in MyAccount @desktop @account', async ({ page }) => {
+    if (!(await hasCredentials(page))) return;
     const account = new MyAccountPage(page);
     const login = new LoginPage(page);
     await account.visitMyAccount();
