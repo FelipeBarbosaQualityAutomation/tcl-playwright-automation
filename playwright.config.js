@@ -82,6 +82,8 @@ module.exports = defineConfig({
         /tests\/(cart|checkout|auth|account|pdp|plp|navigation|order)\//,
         /minicart-language\.spec\.js$/,
         /ecommerce\.smoke\.spec\.js$/,
+        // Desktop comparator suite; mobile uses comparator.mobile.spec.js
+        /tests\/compare\/comparator\.spec\.js$/,
       ],
       use: {
         ...devices['Pixel 7'],
