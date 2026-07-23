@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Login via access code with disposable inbox (`helpers/mailTm.js` + LOG-004)
 - Cypress parity specs: cart, category (PLP), checkout, login, minicart language, my-account, navigation, order, PDP, smoke ecommerce
 - Page Objects: `ProductPage`, `PlpPage`, `CartPage`, `CheckoutPage`, `LoginPage`, `MyAccountPage`
 - Fixtures for address/personal/access/PLP/coupons + product resolver via Intelligent Search

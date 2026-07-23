@@ -84,6 +84,7 @@ test.describe('[ACC] My Account @desktop @account', () => {
       zipCode: addressData[0].zipCode,
       number: customNumber,
       complement,
+      receiver: `${firstName} ${lastName}`,
     });
     await account.saveNewAddress();
     await account.expectAddressTable();
@@ -93,11 +94,23 @@ test.describe('[ACC] My Account @desktop @account', () => {
     if (!(await hasCredentials(page))) return;
     const account = new MyAccountPage(page);
     await account.visitAddress();
+    if (!(await account.hasAddresses())) {
+      await account.clickNewAddress();
+      await account.fillAddress({
+        zipCode: addressData[0].zipCode,
+        number: customNumber,
+        complement,
+        receiver: `${firstName} ${lastName}`,
+      });
+      await account.saveNewAddress();
+      await account.visitAddress();
+    }
     await account.clickEditAddress();
     await account.fillAddress({
       zipCode: addressData[1].zipCode,
       number: customNumber,
       complement,
+      receiver: `${firstName} ${lastName}`,
     });
     await account.saveNewAddress();
     await account.expectAddressTable();
@@ -114,9 +127,25 @@ test.describe('[ACC] My Account @desktop @account', () => {
     if (!(await hasCredentials(page))) return;
     const account = new MyAccountPage(page);
     await account.visitAddress();
+    if (!(await account.hasAddresses())) {
+      await account.clickNewAddress();
+      await account.fillAddress({
+        zipCode: addressData[0].zipCode,
+        number: customNumber,
+        complement,
+        receiver: `${firstName} ${lastName}`,
+      });
+      await account.saveNewAddress();
+      await account.visitAddress();
+    }
+    const before = await account.addressCount();
     await account.clickEditAddress();
     await account.deleteCurrentAddress();
-    await account.expectNoAddresses();
+    if (before <= 1) {
+      await account.expectNoAddresses();
+    } else {
+      await expect.poll(async () => account.addressCount(), { timeout: 20_000 }).toBe(before - 1);
+    }
   });
 
   test('[ACC-007] Logout in MyAccount @desktop @account', async ({ page }) => {

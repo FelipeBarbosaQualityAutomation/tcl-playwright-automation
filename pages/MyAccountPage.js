@@ -2,7 +2,7 @@ const { expect } = require('@playwright/test');
 const { CookieConsent } = require('../components/CookieConsent');
 
 /**
- * My Account (VTEX account pages).
+ * My Account (VTEX my-account app).
  */
 class MyAccountPage {
   /**
@@ -12,7 +12,7 @@ class MyAccountPage {
     this.page = page;
     this.cookies = new CookieConsent(page);
 
-    this.editPersonalData = page.getByRole('link', { name: /editar|alterar dados/i }).first();
+    this.editPersonalData = page.getByRole('button', { name: /^editar$/i }).first();
     this.nameInput = page.locator('#firstName, input[name="firstName"]').first();
     this.lastNameInput = page.locator('#lastName, input[name="lastName"]').first();
     this.documentInput = page.locator('#document, input[name="document"]').first();
@@ -22,43 +22,50 @@ class MyAccountPage {
     this.savePersonalData = page.getByRole('button', { name: /salvar|save/i }).first();
 
     this.newAddress = page
-      .getByRole('link', { name: /novo endere|adicionar endere|new address/i })
+      .getByRole('link', { name: /adicionar endere/i })
+      .or(page.getByRole('button', { name: /adicionar endere/i }))
       .first();
-    this.editAddress = page.getByRole('link', { name: /editar/i }).first();
-    this.zipInput = page.locator('#postalCode, input[name="postalCode"]').first();
-    this.numberInput = page.locator('#number, input[name="number"]').first();
-    this.complementInput = page.locator('#complement, input[name="complement"]').first();
-    this.saveAddress = page.getByRole('button', { name: /salvar|save/i }).first();
-    this.deleteAddress = page.getByRole('button', { name: /excluir|remover|delete/i }).first();
-    this.addressTable = page.locator('table, .address-list, [class*="address"]').first();
+    this.editAddress = page.getByRole('button', { name: /^editar$/i }).first();
+    this.zipInput = page.locator('input[name="postalCode"]').locator('visible=true').first();
+    this.numberInput = page.locator('input[name="number"]').locator('visible=true').first();
+    this.complementInput = page.locator('input[name="complement"]').locator('visible=true').first();
+    this.receiverInput = page.locator('input[name="receiverName"]').locator('visible=true').first();
+    this.saveAddress = page.getByRole('button', { name: /^(adicionar|salvar) endere/i }).first();
+    this.deleteAddress = page.getByRole('button', { name: /^remover endere/i });
+    this.emptyAddress = page.getByText(/n[aã]o tem nenhum endere/i);
 
     this.ordersHeading = page.getByRole('heading', { name: /pedidos|orders/i }).first();
-    this.exitButton = page.getByRole('link', { name: /sair|logout|exit/i }).first();
-    this.confirmExit = page.getByRole('button', { name: /sair|confirmar|sim|yes/i }).first();
+    this.exitButton = page.locator('.vtex-my-account-1-x-menuLink').filter({ hasText: /^sair$/i });
+    this.confirmExit = page.getByRole('button', { name: /^sair$/i });
+  }
+
+  /**
+   * @param {string} hashPath
+   */
+  async gotoAccount(hashPath) {
+    await this.page.goto(`/account${hashPath}`, { waitUntil: 'domcontentloaded' });
+    await this.cookies.acceptIfVisible();
   }
 
   async visitProfile() {
-    await this.page.goto('/account#/profile');
-    await this.page.waitForLoadState('domcontentloaded');
-    await this.cookies.acceptIfVisible();
+    await this.gotoAccount('#/profile');
+    await expect(this.page.getByText(/dados pessoais/i).first()).toBeVisible({ timeout: 30_000 });
   }
 
   async visitAddress() {
-    await this.page.goto('/account#/addresses');
-    await this.page.waitForLoadState('domcontentloaded');
-    await this.cookies.acceptIfVisible();
+    await this.gotoAccount('#/addresses');
+    await expect(this.page.getByText(/endere/i).first()).toBeVisible({ timeout: 30_000 });
   }
 
   async visitOrders() {
-    await this.page.goto('/account#/orders');
-    await this.page.waitForLoadState('domcontentloaded');
-    await this.cookies.acceptIfVisible();
+    await this.gotoAccount('#/orders');
   }
 
   async visitMyAccount() {
-    await this.page.goto('/account');
-    await this.page.waitForLoadState('domcontentloaded');
-    await this.cookies.acceptIfVisible();
+    await this.gotoAccount('');
+    await expect(this.page.getByText(/dados pessoais|pedidos|sair/i).first()).toBeVisible({
+      timeout: 30_000,
+    });
   }
 
   async clickEditPersonalData() {
@@ -66,6 +73,7 @@ class MyAccountPage {
   }
 
   async fillPersonalData({ firstName, lastName, document, phone, gender, birthDate }) {
+    await expect(this.nameInput).toBeVisible({ timeout: 15_000 });
     await this.nameInput.fill(firstName);
     await this.lastNameInput.fill(lastName);
     await this.documentInput.fill(document.replace(/\D/g, ''));
@@ -100,28 +108,55 @@ class MyAccountPage {
 
   async clickNewAddress() {
     await this.newAddress.click();
+    await expect(this.zipInput).toBeVisible({ timeout: 20_000 });
   }
 
   async clickEditAddress() {
     await this.editAddress.click();
+    await expect(this.zipInput.or(this.numberInput)).toBeVisible({ timeout: 20_000 });
   }
 
-  async fillAddress({ zipCode, number, complement }) {
-    await this.zipInput.fill(zipCode.replace(/\D/g, ''));
-    await this.page.waitForTimeout(1500);
-    await this.numberInput.fill(number);
-    if (complement) await this.complementInput.fill(complement);
+  /**
+   * @param {{ zipCode: string, number: string, complement?: string, receiver?: string }} data
+   */
+  async fillAddress({ zipCode, number, complement, receiver = 'QA Automation' }) {
+    await expect(this.zipInput).toBeVisible({ timeout: 15_000 });
+    await this.zipInput.click();
+    await this.zipInput.fill('');
+    await this.zipInput.pressSequentially(zipCode.replace(/\D/g, ''), { delay: 30 });
+
+    await expect(this.numberInput).toBeVisible({ timeout: 20_000 });
+    await this.page.waitForTimeout(800);
+    await this.numberInput.click();
+    await this.numberInput.fill('');
+    await this.numberInput.pressSequentially(String(number), { delay: 40 });
+    await expect(this.numberInput).toHaveValue(String(number), { timeout: 10_000 });
+
+    if (complement) {
+      await this.complementInput.click();
+      await this.complementInput.fill('');
+      await this.complementInput.pressSequentially(complement, { delay: 30 });
+    }
+    if (receiver) {
+      await this.receiverInput.click();
+      await this.receiverInput.fill('');
+      await this.receiverInput.pressSequentially(receiver, { delay: 30 });
+      await expect(this.receiverInput).toHaveValue(receiver);
+    }
   }
 
   async saveNewAddress() {
+    await expect(this.saveAddress).toBeVisible({ timeout: 15_000 });
     await this.saveAddress.click();
+    // VTEX my-account sometimes navigates to home after save — always re-open list.
     await this.page.waitForTimeout(2000);
+    await this.visitAddress();
   }
 
   async expectAddressTable() {
-    await expect(
-      this.addressTable.or(this.page.getByText(/cep|rua|avenida/i)).first()
-    ).toBeVisible();
+    await expect(this.page.getByRole('button', { name: /^editar$/i }).first()).toBeVisible({
+      timeout: 20_000,
+    });
   }
 
   async expectOrdersPage() {
@@ -133,21 +168,41 @@ class MyAccountPage {
   }
 
   async deleteCurrentAddress() {
+    await expect(this.deleteAddress).toBeVisible({ timeout: 15_000 });
+    await expect(this.deleteAddress).toBeEnabled({ timeout: 15_000 });
     await this.deleteAddress.click();
-    await this.page.waitForTimeout(1500);
+    // Optional confirm dialog (when present and enabled).
+    const confirm = this.page.getByRole('button', { name: /^(excluir|remover|confirmar|sim)$/i });
+    if (await confirm.isVisible().catch(() => false)) {
+      await expect(confirm)
+        .toBeEnabled({ timeout: 5_000 })
+        .catch(() => {});
+      if (await confirm.isEnabled().catch(() => false)) {
+        await confirm.click();
+      }
+    }
+    await this.page.waitForTimeout(2500);
+    await this.visitAddress();
   }
 
   async expectNoAddresses() {
-    await expect(this.page.getByText(/nenhum endere|sem endere|no address|vazio/i)).toBeVisible({
-      timeout: 15_000,
-    });
+    await expect(this.emptyAddress).toBeVisible({ timeout: 20_000 });
+  }
+
+  async addressCount() {
+    if (await this.emptyAddress.isVisible().catch(() => false)) return 0;
+    return this.page.getByRole('button', { name: /^editar$/i }).count();
+  }
+
+  async hasAddresses() {
+    return (await this.addressCount()) > 0;
   }
 
   async logout() {
+    await expect(this.exitButton).toBeVisible({ timeout: 15_000 });
     await this.exitButton.click();
-    if (await this.confirmExit.isVisible().catch(() => false)) {
-      await this.confirmExit.click();
-    }
+    await expect(this.page.getByText(/deseja mesmo sair/i)).toBeVisible({ timeout: 10_000 });
+    await this.confirmExit.click();
   }
 }
 

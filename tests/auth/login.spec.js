@@ -3,6 +3,7 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { MyAccountPage } = require('../../pages/MyAccountPage');
 const { getCredentials } = require('../../helpers/credentials');
 const { skipIfStorefrontBlocked } = require('../../helpers/storefront');
+const { createMailbox, waitForAccessCode } = require('../../helpers/mailTm');
 const accessData = require('../../fixtures/accessData.json');
 
 test.describe('[LOG] Login @desktop @auth', () => {
@@ -49,5 +50,18 @@ test.describe('[LOG] Login @desktop @auth', () => {
     await account.visitMyAccount();
     await account.logout();
     await login.expectAuthState('not logged', accessData.cookieAuth);
+  });
+
+  test('[LOG-004] Login with email access code via mail.tm @desktop @auth', async ({ page }) => {
+    test.setTimeout(180_000);
+    const login = new LoginPage(page);
+    const mailbox = await createMailbox();
+
+    await login.requestAccessCode(mailbox.address);
+    const { code } = await waitForAccessCode(mailbox.token, { timeoutMs: 90_000 });
+    expect(code).toMatch(/^\d{4,8}$/);
+
+    await login.confirmAccessCode(code);
+    await login.expectAuthState('logged', accessData.cookieAuth);
   });
 });
