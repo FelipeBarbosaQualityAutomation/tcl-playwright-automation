@@ -1,5 +1,10 @@
+const path = require('path');
 const { defineConfig, devices } = require('@playwright/test');
-require('dotenv').config();
+
+// Pin dotenv to this project (parent ~/node_modules Playwright has no dotenv).
+require(require.resolve('dotenv', { paths: [__dirname] })).config({
+  path: path.resolve(__dirname, '.env'),
+});
 
 const { getBaseURL, getEnvName } = require('./data/environments');
 
