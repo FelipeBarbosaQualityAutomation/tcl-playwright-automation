@@ -46,8 +46,20 @@ function pathnameIs(url, expectedPath) {
   return pathname === expectedPath.replace(/\/$/, '');
 }
 
+/**
+ * Desktop-only guard for heavy ecommerce flows (cart/checkout/auth).
+ * @param {import('@playwright/test').TestInfo} testInfo
+ * @param {string} [reason]
+ */
+function skipOnMobile(testInfo, reason = 'Desktop-oriented flow') {
+  if (testInfo.project.name === 'mobile') {
+    testInfo.skip(true, reason);
+  }
+}
+
 module.exports = {
   sectionExists,
   scrollUntilVisible,
   pathnameIs,
+  skipOnMobile,
 };
