@@ -1,0 +1,23 @@
+---
+description: Regras gerais do projeto TCL Playwright
+alwaysApply: true
+---
+
+Este repositório é uma suíte E2E Playwright em JavaScript CommonJS para o e-commerce TCL Brasil (VTEX FastStore).
+
+Estrutura principal:
+- tests/: specs organizados por domínio
+- pages/: Page Objects de páginas
+- components/: componentes reutilizáveis de UI
+- constants/: seletores e rotas compartilhados
+- fixtures/: dados estáticos
+- api/: helpers de request
+- helpers/: lógica auxiliar
+- data/: ambientes e URLs
+- utils/: utilitários genéricos
+
+Use require/module.exports. Preserve o estilo existente.
+Não altere store-integrations/ durante o ciclo normal da suíte raiz.
+Não crie servidor local: os testes usam BASE_URL e um site externo.
+Ambiente padrão: ENV=qa → https://tclsempqa.myvtex.com (PROD via ENV=prod).
+Nunca exponha valores de .env, tokens ou credenciais.

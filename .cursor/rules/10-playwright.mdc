@@ -1,0 +1,20 @@
+---
+description: Convenções para testes Playwright
+globs: tests/**/*.js,pages/**/*.js,components/**/*.js
+alwaysApply: false
+---
+
+Use @playwright/test com async/await.
+
+Todo teste deve:
+- usar tags no título, incluindo @smoke quando aplicável;
+- evitar test.only e test.skip;
+- preferir getByRole, getByTestId e locators estáveis;
+- aguardar estados observáveis, URLs ou elementos, nunca usar esperas fixas;
+- manter assertions no spec ou em métodos de verificação claramente nomeados;
+- funcionar nos projects desktop e mobile quando não houver motivo explícito para restringir.
+
+Após modificar um teste, valide primeiro com:
+npm run lint
+ou:
+npx playwright test <arquivo> --project=desktop

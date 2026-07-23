@@ -1,0 +1,19 @@
+---
+description: Page Objects, componentes e seletores FastStore
+globs: pages/**/*.js,components/**/*.js,constants/**/*.js,tests/**/*.js
+alwaysApply: false
+---
+
+Page Objects recebem page no construtor e encapsulam ações da página.
+Componentes reutilizáveis ficam em components/.
+Seletores e rotas compartilhados ficam em constants/selectors.js.
+
+A configuração do Playwright usa data-testid como testIdAttribute.
+Para FastStore, priorize:
+- page.getByTestId(...)
+- page.getByRole(...)
+- atributos data-fs-* estáveis
+
+Não espalhe strings de seletor repetidas pelos specs.
+Antes de criar um seletor novo, procure constants/, pages/ e components/.
+Considere as diferenças entre desktop e mobile, especialmente Header e busca.

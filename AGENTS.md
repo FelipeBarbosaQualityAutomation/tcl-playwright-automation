@@ -2,11 +2,12 @@
 
 ## Cursor Cloud specific instructions
 
-This repo is a **Playwright E2E test-automation suite** (JavaScript), not a deployable app. There is **no local server to start** — tests run against a **live external site** (`BASE_URL`, default `https://www.lojatcl.com.br`), so a working network egress to that host is required. Standard commands live in `README.md` and `package.json` scripts.
+This repo is a **Playwright E2E test-automation suite** (JavaScript), not a deployable app. There is **no local server to start** — tests run against a **live external site** via `ENV` / `BASE_URL` (default **QA** `https://tclsempqa.myvtex.com`; PROD `https://www.lojatcl.com.br`), so a working network egress to that host is required. Resolution lives in `data/environments.js`. Standard commands live in `README.md` and `package.json` scripts.
 
-- Run the suite: `npm test` (all), `npm run test:desktop`, `npm run test:mobile`. Both `desktop` and `mobile` Playwright projects run the same specs.
+- Run the suite: `npm test` (all), `npm run test:desktop`, `npm run test:mobile`, `npm run test:smoke`. Desktop ignores `*.mobile.spec.js`; smoke uses `@smoke` tags.
+- Prefer `ENV=qa` / `ENV=prod` (or `npm run test:qa` / `test:prod`). `BASE_URL` overrides the ENV map when set.
 - Lint: `npm run lint` (ESLint flat config in `eslint.config.cjs`).
-- `.env` is created from `.env.example`; only `BASE_URL` matters for running tests. Slack/Allure vars are optional and their reporters stay disabled unless the relevant env vars are set.
+- `.env` is created from `.env.example`. Slack/Allure vars are optional and their reporters stay disabled unless the relevant env vars are set.
 - Playwright browsers live in `~/.cache/ms-playwright` (installed by the update script). If a run reports a missing browser, re-run `npx playwright install chromium`.
 
 Gotchas:
