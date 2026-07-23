@@ -2,6 +2,7 @@
   "name": "tclbrasil.playwright-e2e",
   "version": "1.0.0",
   "description": "Automação E2E Playwright (JavaScript) para TCL Brasil",
+  "type": "commonjs",
   "engines": {
     "node": ">=18.18"
   },
