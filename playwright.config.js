@@ -6,10 +6,11 @@ const { getBaseURL, getEnvName } = require('./data/environments');
 const baseURL = getBaseURL();
 const envName = getEnvName();
 
-const reporters = [
-  ['list'],
-  ['html', { open: 'never' }],
-  [
+const reporters = [['list'], ['html', { open: 'never' }]];
+
+// Allure is opt-in to keep local runs lean (set ALLURE=1 or CI=true).
+if (process.env.ALLURE === '1' || process.env.CI) {
+  reporters.push([
     'allure-playwright',
     {
       detail: true,
@@ -22,8 +23,8 @@ const reporters = [
         CI: process.env.CI ? 'true' : 'false',
       },
     },
-  ],
-];
+  ]);
+}
 
 // Notificação Slack desacoplada da geração do HTML Allure.
 // Ative com SLACK_BOT_USER_OAUTH_TOKEN + SLACK_CHANNEL_ID (ou SLACK_WEBHOOK_URL via script).
@@ -76,6 +77,12 @@ module.exports = defineConfig({
     },
     {
       name: 'mobile',
+      // Skip Cypress-parity ecommerce journeys on mobile (desktop-oriented VTEX checkout).
+      testIgnore: [
+        /tests\/(cart|checkout|auth|account|pdp|plp|navigation|order)\//,
+        /minicart-language\.spec\.js$/,
+        /ecommerce\.smoke\.spec\.js$/,
+      ],
       use: {
         ...devices['Pixel 7'],
         viewport: { width: 412, height: 915 },

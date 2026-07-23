@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Cypress parity specs: cart, category (PLP), checkout, login, minicart language, my-account, navigation, order, PDP, smoke ecommerce
+- Page Objects: `ProductPage`, `PlpPage`, `CartPage`, `CheckoutPage`, `LoginPage`, `MyAccountPage`
+- Fixtures for address/personal/access/PLP/coupons + product resolver via Intelligent Search
+- Optional store credentials (`USER_EMAIL` / `USER_PASSWORD`) for auth/account flows
+
+### Changed
+
+- Allure reporter is opt-in locally (`ALLURE=1`; still enabled when `CI=true`)
+- Mobile project ignores desktop-oriented Cypress-parity ecommerce journeys (cart/checkout/PDP/…)
+
 ### Changed
 
 - Reorganized suite into enterprise layout (`pages/`, `components/`, domain `tests/*`)

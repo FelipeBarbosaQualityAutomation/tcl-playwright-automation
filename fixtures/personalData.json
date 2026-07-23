@@ -1,0 +1,16 @@
+[
+  {
+    "documentID": "52998224725",
+    "phone": "11987654321",
+    "areaCodePhone": "11",
+    "gender": "Masculino",
+    "birthDate": "15/03/1990"
+  },
+  {
+    "documentID": "39053344705",
+    "phone": "21987654321",
+    "areaCodePhone": "21",
+    "gender": "Feminino",
+    "birthDate": "22/07/1992"
+  }
+]
