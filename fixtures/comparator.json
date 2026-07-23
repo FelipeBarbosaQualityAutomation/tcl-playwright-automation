@@ -1,0 +1,9 @@
+{
+  "path": "/comparador",
+  "searchTerms": ["TV 55", "Ar Condicionado"],
+  "emptySearchTerm": "PRODUTO_INEXISTENTE_123",
+  "pdpUrl": "",
+  "pdpSearchTerm": "TV 55",
+  "pdpSuggestionHeading": "compare com outros modelos",
+  "categories": ["TV", "Ar-condicionado"]
+}

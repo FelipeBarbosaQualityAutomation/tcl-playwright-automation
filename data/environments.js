@@ -4,6 +4,7 @@
  */
 const ENVIRONMENTS = {
   qa: 'https://tclsempqa.myvtex.com',
+  adminqa: 'https://www.adminqa.lojatcl.com.br',
   prod: 'https://www.lojatcl.com.br',
 };
 
@@ -15,6 +16,7 @@ const ENVIRONMENTS = {
 function getEnvName() {
   const raw = (process.env.ENV || 'qa').trim().toLowerCase();
   if (raw === 'production' || raw === 'prd') return 'prod';
+  if (raw === 'admin-qa' || raw === 'admin_qa') return 'adminqa';
   if (raw === 'quality' || raw === 'homolog' || raw === 'hml') return 'qa';
   return raw || 'qa';
 }

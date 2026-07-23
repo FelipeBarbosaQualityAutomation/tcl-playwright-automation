@@ -4,15 +4,17 @@ Automação end-to-end com **Playwright** em **JavaScript (CommonJS)** para o e-
 
 ## Ambientes
 
-| `ENV`          | `baseURL` padrão               |
-| -------------- | ------------------------------ |
-| `QA` (default) | `https://tclsempqa.myvtex.com` |
-| `PROD`         | `https://www.lojatcl.com.br`   |
+| `ENV`          | `baseURL` padrão                     |
+| -------------- | ------------------------------------ |
+| `QA` (default) | `https://tclsempqa.myvtex.com`       |
+| `ADMINQA`      | `https://www.adminqa.lojatcl.com.br` |
+| `PROD`         | `https://www.lojatcl.com.br`         |
 
 `BASE_URL` (se definido) sobrescreve o mapa de `ENV`.
 
 ```bash
 ENV=QA npm test
+ENV=ADMINQA npm run test:desktop -- tests/compare
 ENV=PROD npm run test:smoke
 ```
 
