@@ -1,9 +1,10 @@
 const { expect } = require('@playwright/test');
 const { CookieConsent } = require('../components/CookieConsent');
-const { addToCartWithRetry } = require('../helpers/cart');
+const { MiniCart } = require('../components/MiniCart');
 
 /**
- * Product detail page (FastStore PDP).
+ * Page Object para a Página de Detalhes do Produto (PDP)
+ * Otimizado para VTEX FastStore com seletores resilientes e validação de hidratação.
  */
 class ProductPage {
   /**
@@ -12,156 +13,105 @@ class ProductPage {
   constructor(page) {
     this.page = page;
     this.cookies = new CookieConsent(page);
+    this.cart = new MiniCart(page);
 
-    this.title = page.locator('h1:visible').first();
-    this.buyButton = page.locator('[data-testid="buy-button"]').first();
-
-    this.priceSection = page.locator('[data-fs-product-details-settings]').first();
-    this.listingPrice = this.priceSection.locator('[data-testid="price-value"]').nth(0);
-    this.currentPrice = this.priceSection.locator('[data-testid="price-value"]').nth(1);
-    this.discountBadge = this.priceSection.locator('[data-testid="fs-discount-badge"]').first();
-    this.installmentHighlight = this.priceSection
-      .locator('[data-fs-installment-highlight]')
-      .first();
-    this.pixText = this.priceSection.locator('[data-fs-product-details-pix-text]').first();
-
-    this.productDetails = page.locator('section.section-product-details');
-    this.image = this.productDetails.locator('[data-fs-image]:visible').first();
-    this.imageGallery = page.locator('[data-testid="fs-image-gallery"]').first();
-    this.gallerySelector = page.locator('[data-testid="fs-image-gallery-selector"]').first();
-    this.galleryThumbnails = this.gallerySelector
-      .locator('button')
-      .filter({ has: page.locator('img[data-fs-image]') });
-
-    this.shippingSection = page.getByTestId('fs-shipping-simulation');
-    this.zipInput = page.locator('#fs-shipping-simulation-input-field');
-    this.shippingCalcButton = this.shippingSection.locator('button').first();
-
-    this.paymentOptionsTrigger = page.getByText(/ver mais op.+es de pagamento/i).first();
-    this.paymentModal = page.locator('[class*="payment-methods__modal-container"]').first();
-    this.paymentModalTitle = this.paymentModal.getByText(/formas de pagamento/i).first();
-    this.creditCardTab = this.paymentModal
-      .locator('[class*="selector-button"]', { hasText: /cart[ãa]o de cr[eé]dito/i })
-      .first();
-    this.pixTab = this.paymentModal
-      .locator('[class*="selector-button"]', { hasText: /pix/i })
-      .first();
-    this.paymentModalClose = this.paymentModal.locator('button').first();
-
-    this.notifyName = page
-      .locator(
-        'input[name*="name" i], input[placeholder*="nome" i], #notifymeClientName, input[id*="notify"][id*="name" i]'
-      )
-      .first();
-    this.notifyEmail = page
-      .locator(
-        'input[type="email"][id*="notify" i], #notifymeClientEmail, input[placeholder*="mail" i]'
-      )
-      .filter({ hasNot: page.locator('#newsletter-email') })
-      .first();
-    this.notifySubmit = page
-      .getByRole('button', { name: /avise|cadastrar|notificar|enviar/i })
+    // --- 1. HERO & IDENTIFICAÇÃO DO PRODUTO ---
+    this.title = page.getByRole('heading', { level: 1 });
+    this.priceContainer = page.locator('[data-fs-price], .product-price, [class*="price"]').first();
+    this.buyButton = page
+      .getByTestId('buy-button')
+      .or(page.getByRole('button', { name: /^comprar$/i }))
       .first();
 
-    this.sizeButtons = page.locator(
-      '[data-testid="fs-sku-selector"] button, [data-fs-sku-selector] button, [class*="sku-selector"] button'
-    );
+    // --- 2. SELEÇÃO DE SKUs & VARIANTES ---
+    this.skuOptions = page.locator('button').filter({ hasText: /^65"|^75"|^55"|^50"/i });
 
-    this.cartSidebar = page.getByTestId('fs-cart-sidebar');
-    this.cartItems = page.getByTestId('fs-cart-item');
+    // --- 3. CALCULADORA DE FRETE E ENTREGA ---
+    // ID nativo FastStore + Fallbacks resilientes
+    this.cepInput = page
+      .locator('input#fs-shipping-simulation-input-field')
+      .or(page.getByPlaceholder(/00000-000|digite.*cep/i))
+      .or(page.locator('input[name="postalCode"]'));
+      
+    this.shippingButton = page.getByRole('button', { name: /calcular|ok|buscar/i });
+    this.shippingResult = page.locator('[data-fs-shipping-table], .shipping-result, [class*="frete"]');
+    this.unknownCepLink = page.getByRole('link', { name: /não sei meu cep/i });
+
+    // --- 4. BARRA FIXA DE COMPRA (STICKY BAR) ---
+    this.stickyBuyButton = page
+      .locator('[data-fs-sticky-bar], [class*="sticky"]')
+      .getByRole('button', { name: /comprar/i });
+
+    // --- 5. ACCORDIONS & SEÇÕES EXPANSÍVEIS ---
+    this.accordionButton = (title) => page.getByRole('button', { name: new RegExp(title, 'i') });
+
+    // --- 6. AVISAR-ME / PRODUTO INDISPONÍVEL ---
+    this.notifyName = page.getByPlaceholder(/nome/i);
+    this.notifyEmail = page.getByPlaceholder(/e-mail/i);
+    this.notifySubmit = page.getByRole('button', { name: /avisar/i });
+
+    // --- 7. OPCIONAIS DE PAGAMENTO (MODAL) ---
+    this.paymentOptionsTrigger = page
+      .locator('.product-details-payment-options-button')
+      .or(page.getByText(/mais opç[õo]es de pagamento|opç[õo]es de pagamento/i))
+      .or(page.getByRole('button', { name: /pagamento/i }));
+      
+    this.paymentModal = page.locator('[role="dialog"]').filter({ hasText: /pagamento/i });
+    this.paymentModalClose = this.paymentModal.locator('button[aria-label*="fechar" i], button[aria-label*="close" i]').first();
+    this.creditCardTab = page.getByRole('tab', { name: /cart[aã]o/i });
+    this.pixTab = page.getByRole('tab', { name: /pix/i });
+
+    // --- 8. NEWSLETTER (RODAPÉ) ---
+    this.newsletterInput = page.getByPlaceholder(/e-mail|seu email/i);
+    this.newsletterSubmit = page.getByRole('button', { name: /cadastrar|enviar|inscrever/i });
   }
 
-  /**
-   * @param {string} pathOrUrl
-   */
-  async goto(pathOrUrl) {
-    await this.page.goto(pathOrUrl);
-    await this.page.waitForLoadState('domcontentloaded');
+  // --- MÉTODOS DE AÇÃO & NAVEGAÇÃO ---
+
+  async goto(path) {
+    await this.page.goto(path, { waitUntil: 'domcontentloaded' });
     await this.cookies.acceptIfVisible();
   }
 
-  async expectLoaded() {
-    await expect(this.title).toBeVisible({ timeout: 30_000 });
-    await expect(this.page).toHaveURL(/\/p(\?|#|$)/);
-  }
-
-  async expectPriceBlock() {
-    await expect(this.priceSection).toBeVisible();
-    await expect(this.priceSection.getByTestId('price-value').first()).toBeVisible();
-    await expect(this.priceSection.getByTestId('price-value').first()).toHaveText(/R\$\s*[\d.,]+/);
-  }
-
-  async expectGallery() {
-    await expect(this.imageGallery).toBeVisible();
-    await expect(this.gallerySelector).toBeVisible();
-    expect(await this.galleryThumbnails.count()).toBeGreaterThan(1);
-  }
-
-  async selectThumbnail(index) {
-    const before = await this.image.getAttribute('src');
-    await this.galleryThumbnails.nth(index).click();
-    await expect
-      .poll(async () => this.image.getAttribute('src'), { timeout: 15_000 })
-      .not.toBe(before);
+  async selectSku(option) {
+    const skuOption = this.page.getByRole('button', { name: new RegExp(option, 'i') });
+    await skuOption.scrollIntoViewIfNeeded();
+    await skuOption.click();
   }
 
   /**
-   * @param {string} zipCode
-   * @param {{ expectOptions?: boolean }} [opts]
+   * Adiciona o produto com validação de hidratação prévia
    */
-  async calculateShipping(zipCode, opts = {}) {
-    const expectOptions = opts.expectOptions !== false;
-    await this.shippingSection.scrollIntoViewIfNeeded();
-    await this.zipInput.fill(zipCode.replace(/\D/g, ''));
-    const actionBtn = this.shippingSection
-      .locator('button[type="submit"], button')
-      .filter({ hasText: /calcular|^$/i })
-      .first()
-      .or(this.shippingSection.getByRole('button').first());
-    if (await actionBtn.isVisible().catch(() => false)) {
-      await actionBtn.click();
-    } else {
-      await this.zipInput.press('Enter');
-    }
-    if (expectOptions) {
-      await expect
-        .poll(
-          async () =>
-            (await this.shippingSection.getAttribute('data-fs-shipping-simulation-empty')) ||
-            (await this.shippingSection.innerText()),
-          { timeout: 20_000 }
-        )
-        .not.toBe('true');
-    } else {
-      await this.page.waitForTimeout(2000);
-    }
-  }
-
-  async expectShippingOptions() {
-    await expect(this.shippingSection).toBeVisible();
-    await expect(this.shippingSection).toContainText(/R\$|dia|útil|entrega|frete/i);
-  }
-
-  async expectShippingUnavailable() {
-    await expect(this.shippingSection).toBeVisible();
-    await expect(this.shippingSection).toContainText(
-      /indispon|n[aã]o.*dispon|inv[aá]lid|erro|cep/i
-    );
-  }
-
   async addToCart() {
-    await addToCartWithRetry(this.buyButton);
+    await this.buyButton.scrollIntoViewIfNeeded();
+    // Validação de Hidratação: Garante que o botão está interativo (JS carregado)
+    await expect(this.buyButton).toBeEnabled({ timeout: 10_000 });
+    await this.buyButton.click();
+    await this.cart.expectVisible();
+  }
+
+  /**
+   * Preenche e calcula o frete disparando os eventos da máscara do input
+   * @param {string} cep
+   */
+  async calculateShipping(cep) {
+    await this.cepInput.scrollIntoViewIfNeeded();
+    await this.cepInput.focus();
+    // Limpa o campo e simula a digitação real para ativar a máscara JS
+    await this.cepInput.clear();
+    await this.cepInput.pressSequentially(cep, { delay: 50 });
+    await this.shippingButton.click();
+  }
+
+  async toggleAccordion(title) {
+    const accordion = this.accordionButton(title);
+    await accordion.scrollIntoViewIfNeeded();
+    await accordion.click();
   }
 
   async openPaymentOptions() {
-    await this.paymentOptionsTrigger.scrollIntoViewIfNeeded();
-    await this.paymentOptionsTrigger.click();
-    await expect(this.paymentModal).toBeVisible();
-  }
-
-  async expectPaymentOptionsLanguage() {
-    await expect(this.paymentModalTitle).toBeVisible();
-    await expect(this.creditCardTab.or(this.pixTab).first()).toBeVisible();
+    await this.paymentOptionsTrigger.first().click();
+    await expect(this.paymentModal).toBeVisible({ timeout: 15_000 });
   }
 
   async closePaymentOptions() {
@@ -171,18 +121,16 @@ class ProductPage {
     }
   }
 
-  /**
-   * @param {string} name
-   * @param {string} email
-   */
   async submitNotifyMe(name, email) {
     await this.notifyName.fill(name);
     await this.notifyEmail.fill(email);
     await this.notifySubmit.click();
   }
 
-  async expectVariationButtons() {
-    expect(await this.sizeButtons.count()).toBeGreaterThan(0);
+  async subscribeNewsletter(email) {
+    await this.newsletterInput.scrollIntoViewIfNeeded();
+    await this.newsletterInput.fill(email);
+    await this.newsletterSubmit.click();
   }
 }
 
