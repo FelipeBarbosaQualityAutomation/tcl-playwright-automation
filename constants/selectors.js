@@ -13,6 +13,8 @@ const TEST_IDS = {
 const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
+  ACCOUNT: '/account',
+  CHECKOUT: '/checkout',
   LANCAMENTOS: '/lancamentos',
   SUPPORT: '/suporte-ao-cliente',
   TVS: '/tvs',

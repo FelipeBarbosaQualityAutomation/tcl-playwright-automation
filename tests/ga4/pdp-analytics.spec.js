@@ -1,92 +1,44 @@
 const { test, expect } = require('@playwright/test');
-const { DataLayerHelper } = require('../../helpers/dataLayerHelper');
+const DataLayerHelper = require('../../helpers/dataLayerHelper');
 
-test.describe('GA4 PDP analytics @ga4', () => {
-  test('captures view_item, add_to_cart, remove_from_cart and add_to_wishlist events', async ({ page }) => {
-    const dlHelper = new DataLayerHelper(page);
-    await dlHelper.init();
-    await page.goto('/tvs');
+test.describe('GA4 PDP Tracking Tests @ga4', () => {
+  let dlHelper;
 
-    const viewItemPayload = {
-      event: 'view_item',
-      ecommerce: {
-        currency: 'BRL',
-        value: 3499.9,
-        items: [
-          {
-            item_id: 'SKU-001',
-            item_name: 'TV TCL 55',
-            price: 3499.9,
-            quantity: 1,
-          },
-        ],
-      },
-    };
+  test.beforeEach(async ({ page }) => {
+    dlHelper = new DataLayerHelper(page);
+  });
 
-    await dlHelper.push(viewItemPayload);
-    const viewItem = await dlHelper.waitForEvent('view_item', 5_000);
-    expect(viewItem?.ecommerce?.value).toBe(3499.9);
-    expect(Array.isArray(viewItem?.ecommerce?.items)).toBe(true);
+  test('Deve disparar page_view e view_item corretamente na PDP', async ({ page }) => {
+    await page.goto('/tv-55-c8k');
 
-    const addToCartPayload = {
-      event: 'add_to_cart',
-      ecommerce: {
-        currency: 'BRL',
-        value: 3499.9,
-        items: [
-          {
-            item_id: 'SKU-001',
-            item_name: 'TV TCL 55',
-            price: 3499.9,
-            quantity: 1,
-          },
-        ],
-      },
-    };
+    // 1. Valida page_view
+    const pageViewEvent = await dlHelper.waitForEvent('page_view');
+    expect(pageViewEvent).toBeDefined();
+    expect(pageViewEvent.page_type).toBe('pdp');
+    expect(pageViewEvent.page_location).toContain('/tv-55-c8k');
 
-    await dlHelper.push(addToCartPayload);
-    const addToCart = await dlHelper.waitForEvent('add_to_cart', 5_000);
-    expect(addToCart?.ecommerce?.value).toBe(3499.9);
+    // 2. Valida view_item
+    const viewItemEvent = await dlHelper.waitForEvent('view_item');
+    expect(viewItemEvent).toBeDefined();
+    expect(viewItemEvent.ecommerce.currency).toBe('BRL');
+    expect(viewItemEvent.ecommerce.value).toBeGreaterThan(0);
+    expect(viewItemEvent.ecommerce.items[0]).toHaveProperty('item_id');
+    expect(viewItemEvent.ecommerce.items[0]).toHaveProperty('item_name');
+  });
 
-    const removeFromCartPayload = {
-      event: 'remove_from_cart',
-      ecommerce: {
-        currency: 'BRL',
-        value: 3499.9,
-        items: [
-          {
-            item_id: 'SKU-001',
-            item_name: 'TV TCL 55',
-            price: 3499.9,
-            quantity: 1,
-          },
-        ],
-      },
-    };
+  test('Deve disparar add_to_cart ao clicar no botão de compra', async ({ page }) => {
+    await page.goto('/tv-55-c8k');
 
-    await dlHelper.push(removeFromCartPayload);
-    const removeFromCart = await dlHelper.waitForEvent('remove_from_cart', 5_000);
-    expect(removeFromCart?.ecommerce?.value).toBe(3499.9);
+    await page.click('button:has-text("Adicionar ao carrinho")');
 
-    const addToWishlistPayload = {
-      event: 'add_to_wishlist',
-      ecommerce: {
-        currency: 'BRL',
-        value: 3499.9,
-        items: [
-          {
-            item_id: 'SKU-001',
-            item_name: 'TV TCL 55',
-            price: 3499.9,
-          },
-        ],
-      },
-    };
+    const addToCartEvent = await dlHelper.waitForEvent('add_to_cart');
+    expect(addToCartEvent).toBeDefined();
+    expect(addToCartEvent.ecommerce.currency).toBe('BRL');
+    expect(addToCartEvent.ecommerce.value).toBeGreaterThan(0);
+    expect(addToCartEvent.ecommerce.items[0].quantity).toBeGreaterThanOrEqual(1);
 
-    await dlHelper.push(addToWishlistPayload);
-    const addToWishlist = await dlHelper.waitForEvent('add_to_wishlist', 5_000);
-    expect(addToWishlist?.ecommerce?.value).toBe(3499.9);
-
-    await dlHelper.runAudit();
+    // Executa a suíte de auditoria TCLAnalyticsQA
+    const auditResult = await dlHelper.runAudit();
+    expect(auditResult.success).toBe(true);
   });
 });

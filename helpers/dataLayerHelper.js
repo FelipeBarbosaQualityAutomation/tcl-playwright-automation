@@ -1,109 +1,56 @@
-const { expect } = require('@playwright/test');
-
+/**
+ * Utilitário de leitura e validação do window.dataLayer para o Playwright
+ */
 class DataLayerHelper {
   constructor(page) {
     this.page = page;
   }
 
-  async init() {
-    await this.page.addInitScript(() => {
-      window.__ga4CapturedEvents = window.__ga4CapturedEvents || [];
-      window.dataLayer = window.dataLayer || [];
-      const originalPush = window.dataLayer.push.bind(window.dataLayer);
-
-      window.dataLayer.push = function push(payload) {
-        const entries = Array.isArray(payload) ? payload : [payload];
-        const nextEntries = entries.filter(Boolean);
-
-        nextEntries.forEach((entry) => {
-          if (!entry || typeof entry !== 'object') {
-            return;
-          }
-
-          const duplicatePurchase =
-            entry.event === 'purchase' &&
-            window.__ga4CapturedEvents.some(
-              (existing) =>
-                existing?.event === 'purchase' &&
-                existing?.ecommerce?.transaction_id === entry?.ecommerce?.transaction_id
-            );
-
-          if (!duplicatePurchase) {
-            window.__ga4CapturedEvents.push(entry);
-          }
-        });
-
-        return originalPush(payload);
-      };
-    });
+  /**
+   * Retorna todo o array window.dataLayer
+   */
+  async getAll() {
+    return await this.page.evaluate(() => window.dataLayer || []);
   }
 
-  async reset() {
-    await this.page.evaluate(() => {
-      window.__ga4CapturedEvents = [];
-    });
+  /**
+   * Aguarda um evento específico ser empurrado no dataLayer
+   * @param {string} eventName Nome do evento (ex: 'view_item', 'add_to_cart')
+   * @param {number} timeout Tempo máximo de espera em ms
+   */
+  async waitForEvent(eventName, timeout = 5000) {
+    await this.page.waitForFunction(
+      (expectedEvent) => {
+        return window.dataLayer && window.dataLayer.some((item) => item.event === expectedEvent);
+      },
+      eventName,
+      { timeout }
+    );
+
+    const dataLayer = await this.getAll();
+    return dataLayer.find((item) => item.event === eventName);
   }
 
-  async push(payload) {
-    const result = await this.page.evaluate((item) => {
-      if (!window.dataLayer) {
-        window.dataLayer = [];
-      }
-      if (!window.__ga4CapturedEvents) {
-        window.__ga4CapturedEvents = [];
-      }
-
-      const duplicatePurchase =
-        item?.event === 'purchase' &&
-        window.__ga4CapturedEvents.some(
-          (existing) =>
-            existing?.event === 'purchase' &&
-            existing?.ecommerce?.transaction_id === item?.ecommerce?.transaction_id
-        );
-
-      if (duplicatePurchase) {
-        return { pushed: false, duplicate: true };
-      }
-
-      window.dataLayer.push(item);
-      return { pushed: true, duplicate: false };
-    }, payload);
-
-    return result;
-  }
-
-  async getEvents() {
-    return this.page.evaluate(() => window.__ga4CapturedEvents || []);
-  }
-
-  async waitForEvent(eventName, timeout = 10_000) {
-    const deadline = Date.now() + timeout;
-
-    while (Date.now() < deadline) {
-      const events = await this.getEvents();
-      const match = events.find((entry) => entry?.event === eventName);
-      if (match) {
-        return match;
-      }
-      await this.page.waitForTimeout(250);
-    }
-
-    return null;
-  }
-
+  /**
+   * Executa a auditoria TCLAnalyticsQA.audit() na página atual
+   */
   async runAudit() {
-    const audit = await this.page.evaluate(() => {
-      const events = window.__ga4CapturedEvents || [];
-      return {
-        capturedCount: events.length,
-        dataLayerLength: window.dataLayer?.length || 0,
-        events,
-      };
+    return await this.page.evaluate(() => {
+      if (window.TCLAnalyticsQA) {
+        return window.TCLAnalyticsQA.audit();
+      }
+      return { success: false, issues: ['TCLAnalyticsQA não encontrado no escopo global.'] };
     });
+  }
 
-    expect(audit.capturedCount, 'Expected at least one GA4 event to be captured in dataLayer').toBeGreaterThan(0);
-    return audit;
+  /**
+   * Limpa o dataLayer na página
+   */
+  async clear() {
+    await this.page.evaluate(() => {
+      window.dataLayer = [];
+    });
   }
 }
 
-module.exports = { DataLayerHelper };
+module.exports = DataLayerHelper;

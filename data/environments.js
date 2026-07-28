@@ -1,22 +1,23 @@
 /**
  * URLs de ambiente do FastStore TCL Brasil.
- * QA e PROD são os ambientes oficiais. `adminqa` é tratado apenas
- * como alias compatível para QA, sem criar um ambiente separado.
+ * Qualquer URL pode ser sobrescrita com process.env.BASE_URL.
  */
 const ENVIRONMENTS = {
   qa: 'https://tclsempqa.myvtex.com',
+  adminqa: 'https://www.adminqa.lojatcl.com.br',
   prod: 'https://www.lojatcl.com.br',
 };
 
 /**
  * Nome do ambiente ativo (default: qa).
- * Aceita ENV=QA|PROD|qa|prod e aliases de compatibilidade.
+ * Aceita ENV=qa|prod (case-insensitive) e aliases QA/PROD.
  * @returns {'qa'|'prod'|string}
  */
 function getEnvName() {
-  const raw = (process.env.ENV || 'QA').trim().toLowerCase();
-  if (raw === 'production' || raw === 'prd' || raw === 'prod') return 'prod';
-  if (raw === 'adminqa' || raw === 'admin-qa' || raw === 'quality' || raw === 'homolog' || raw === 'hml' || raw === 'qa') return 'qa';
+  const raw = (process.env.ENV || 'qa').trim().toLowerCase();
+  if (raw === 'production' || raw === 'prd') return 'prod';
+  if (raw === 'admin-qa' || raw === 'admin_qa') return 'adminqa';
+  if (raw === 'quality' || raw === 'homolog' || raw === 'hml') return 'qa';
   return raw || 'qa';
 }
 

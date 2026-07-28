@@ -1,54 +1,32 @@
 const { test, expect } = require('@playwright/test');
-const { DataLayerHelper } = require('../../helpers/dataLayerHelper');
+const DataLayerHelper = require('../../helpers/dataLayerHelper');
 
-test.describe('GA4 PLP analytics @ga4', () => {
-  test('captures view_item_list and select_item events for product lists', async ({ page }) => {
-    const dlHelper = new DataLayerHelper(page);
-    await dlHelper.init();
+test.describe('GA4 PLP / Listagem Tracking Tests @ga4', () => {
+  let dlHelper;
+
+  test.beforeEach(async ({ page }) => {
+    dlHelper = new DataLayerHelper(page);
+  });
+
+  test('Deve disparar view_item_list ao carregar a página de categoria', async ({ page }) => {
+    await page.goto('/tvs'); // Exemplo de URL de PLP
+
+    const event = await dlHelper.waitForEvent('view_item_list');
+    expect(event).toBeDefined();
+    expect(event.ecommerce.item_list_name).toBeTruthy(); // Regra [C-04.b]
+    expect(Array.isArray(event.ecommerce.items)).toBe(true);
+    expect(event.ecommerce.items.length).toBeGreaterThan(0);
+  });
+
+  test('Deve disparar select_item ao clicar em um card de produto na lista', async ({ page }) => {
     await page.goto('/tvs');
 
-    const viewItemListPayload = {
-      event: 'view_item_list',
-      ecommerce: {
-        currency: 'BRL',
-        items: [
-          {
-            item_id: 'SKU-001',
-            item_name: 'TV TCL 55',
-            price: 3499.9,
-            index: 1,
-          },
-        ],
-        item_list_name: 'TVs',
-      },
-    };
+    // Clica no primeiro produto da listagem
+    await page.click('.product-card a, [data-product-card]');
 
-    await dlHelper.push(viewItemListPayload);
-    const viewItemList = await dlHelper.waitForEvent('view_item_list', 5_000);
-    expect(viewItemList?.ecommerce?.currency).toBe('BRL');
-    expect(Array.isArray(viewItemList?.ecommerce?.items)).toBe(true);
-    expect(typeof viewItemList?.ecommerce?.item_list_name).toBe('string');
-
-    const selectItemPayload = {
-      event: 'select_item',
-      ecommerce: {
-        currency: 'BRL',
-        items: [
-          {
-            item_id: 'SKU-001',
-            item_name: 'TV TCL 55',
-            index: 1,
-          },
-        ],
-        item_list_name: 'TVs',
-      },
-    };
-
-    await dlHelper.push(selectItemPayload);
-    const selectItem = await dlHelper.waitForEvent('select_item', 5_000);
-    expect(selectItem?.ecommerce?.items[0]?.item_id).toBe('SKU-001');
-    expect(typeof selectItem?.ecommerce?.item_list_name).toBe('string');
-
-    await dlHelper.runAudit();
+    const selectEvent = await dlHelper.waitForEvent('select_item');
+    expect(selectEvent).toBeDefined();
+    expect(selectEvent.ecommerce.item_list_name).toBeTruthy(); // Regra [C-04.b]
+    expect(selectEvent.ecommerce.items[0]).toHaveProperty('item_id');
   });
 });

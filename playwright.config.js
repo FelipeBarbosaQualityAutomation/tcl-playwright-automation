@@ -1,34 +1,33 @@
 const { defineConfig, devices } = require('@playwright/test');
 require('dotenv').config();
-require('module-alias/register');
 
 const { getBaseURL, getEnvName } = require('./data/environments');
 
 const baseURL = getBaseURL();
 const envName = getEnvName();
-const isCI = !!process.env.CI || process.env.CODESPACES === 'true';
-const isLinux = process.platform === 'linux';
-const headless = process.env.PLAYWRIGHT_HEADLESS !== 'false' && (isCI || isLinux);
 
-const reporters = [
-  ['list'],
-  ['html', { open: 'never', outputFolder: 'reports/html-report' }],
-  [
+const reporters = [['list'], ['html', { open: 'never' }]];
+
+// Allure is opt-in to keep local runs lean (set ALLURE=1 or CI=true).
+if (process.env.ALLURE === '1' || process.env.CI) {
+  reporters.push([
     'allure-playwright',
     {
       detail: true,
-      outputFolder: 'reports/allure-results',
+      outputFolder: process.env.ALLURE_RESULTS_DIR || 'allure-results',
       suiteTitle: false,
       environmentInfo: {
         ENV: envName,
         BASE_URL: baseURL,
         NODE_VERSION: process.version,
-        CI: isCI ? 'true' : 'false',
+        CI: process.env.CI ? 'true' : 'false',
       },
     },
-  ],
-];
+  ]);
+}
 
+// Notificação Slack desacoplada da geração do HTML Allure.
+// Ative com SLACK_BOT_USER_OAUTH_TOKEN + SLACK_CHANNEL_ID (ou SLACK_WEBHOOK_URL via script).
 if (process.env.SLACK_BOT_USER_OAUTH_TOKEN && process.env.SLACK_CHANNEL_ID) {
   reporters.push([
     './node_modules/playwright-slack-report/dist/src/SlackReporter.js',
@@ -47,26 +46,25 @@ if (process.env.SLACK_BOT_USER_OAUTH_TOKEN && process.env.SLACK_CHANNEL_ID) {
 
 module.exports = defineConfig({
   testDir: './tests',
-  outputDir: 'reports/test-results',
   fullyParallel: true,
-  forbidOnly: isCI,
-  retries: isCI ? 2 : 0,
-  workers: isCI ? 1 : undefined,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 1 : undefined,
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: reporters,
+  // Bootstrap opcional de auth/storage (estender global.setup.js conforme necessário)
   globalSetup: require.resolve('./global.setup.js'),
   use: {
     baseURL,
+    // Compatível com seletores FastStore (data-testid="fs-...")
     testIdAttribute: 'data-testid',
     trace: 'on-first-retry',
+    // Anexos enxutos para CI / upload Allure
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
-    headless,
     actionTimeout: 15_000,
     navigationTimeout: 30_000,
-    // Network throttling example for stable 4G simulation during performance runs
-    // launchOptions: { args: ['--disable-http-cache'] },
   },
   projects: [
     {
@@ -79,13 +77,21 @@ module.exports = defineConfig({
     },
     {
       name: 'mobile',
-      testMatch: /\.mobile\.spec\.js$/,
+      // Skip Cypress-parity ecommerce journeys on mobile (desktop-oriented VTEX checkout).
+      testIgnore: [
+        /tests\/(cart|checkout|auth|account|pdp|plp|navigation|order)\//,
+        /minicart-language\.spec\.js$/,
+        /ecommerce\.smoke\.spec\.js$/,
+        // Desktop comparator suite; mobile uses comparator.mobile.spec.js
+        /tests\/compare\/comparator\.spec\.js$/,
+      ],
       use: {
         ...devices['Pixel 7'],
         viewport: { width: 412, height: 915 },
       },
     },
     {
+      // Roda apenas testes com tag @smoke
       name: 'smoke',
       grep: /@smoke\b/,
       testIgnore: /\.mobile\.spec\.js$/,
