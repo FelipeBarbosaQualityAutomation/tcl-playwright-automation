@@ -1,23 +1,27 @@
 {
   "name": "tclbrasil.playwright-e2e",
-  "version": "1.0.0",
-  "description": "Automação E2E Playwright (JavaScript) para TCL Brasil",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Enterprise Playwright automation framework for TCL Brasil e-commerce",
   "engines": {
     "node": ">=18.18"
   },
   "scripts": {
     "test": "npx playwright test",
-    "test:ui": "npx playwright test --ui",
-    "test:debug": "npx playwright test --debug",
+    "test:smoke": "npx playwright test --project=smoke",
+    "test:e2e": "npx playwright test --grep @e2e",
+    "test:api": "npx playwright test --grep @api",
     "test:desktop": "npx playwright test --project=desktop",
     "test:mobile": "npx playwright test --project=mobile",
-    "test:smoke": "npx playwright test --project=smoke",
-    "test:qa": "ENV=qa npx playwright test",
-    "test:prod": "ENV=prod npx playwright test",
+    "test:ui": "npx playwright test --ui",
+    "test:debug": "npx playwright test --debug",
+    "test:qa": "ENV=QA npx playwright test",
+    "test:prod": "ENV=PROD npx playwright test",
+    "report:clean": "rm -rf reports/allure-results reports/allure-report reports/html-report reports/screenshots reports/videos reports/traces reports/test-results",
+    "report:generate": "npm run report:clean && npx allure generate reports/allure-results --clean -o reports/allure-report",
+    "report:open": "npx allure open reports/allure-report",
     "report": "npx playwright show-report",
     "allure:sanitize": "node scripts/sanitize-allure-results.js",
-    "allure:generate": "npm run allure:sanitize && allure generate allure-results --clean -o allure-report",
-    "allure:open": "npm run allure:generate && allure open allure-report",
     "slack:notify": "node scripts/notify-slack.js",
     "project:notify": "node helpers/notificador-projeto.js",
     "lint": "eslint . --ext .js,.cjs",
@@ -26,6 +30,15 @@
     "format:check": "prettier --ignore-path .prettierignore --check .",
     "prepare": "husky",
     "commit": "cz"
+  },
+  "_moduleAliases": {
+    "@src": "src",
+    "@pages": "src/pages",
+    "@components": "src/components",
+    "@utils": "src/utils",
+    "@services": "src/services",
+    "@fixtures": "src/fixtures",
+    "@constants": "src/constants"
   },
   "lint-staged": {
     "**/*.{js,cjs}": [
@@ -40,6 +53,7 @@
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",
     "@eslint/js": "^9.33.0",
+    "@faker-js/faker": "^9.3.0",
     "@playwright/test": "^1.51.0",
     "allure-commandline": "^2.34.1",
     "allure-playwright": "^3.10.2",
@@ -52,6 +66,7 @@
     "globals": "^16.3.0",
     "husky": "^9.1.7",
     "lint-staged": "^15.5.2",
+    "module-alias": "^2.2.0",
     "playwright-slack-report": "^1.1.112",
     "prettier": "^3.6.2"
   }

@@ -18,8 +18,7 @@ test.describe('Home UI @smoke @desktop @home', () => {
     await expect(home.logoImage).toBeVisible();
     await expect(home.logo).toBeVisible();
 
-    await page.goto('/tvs');
-    await page.waitForLoadState('domcontentloaded');
+    await home.open('/tvs');
     await home.dismissCookiesIfPresent();
 
     await home.clickLogoToHome();

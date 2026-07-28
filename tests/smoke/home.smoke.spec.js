@@ -1,10 +1,23 @@
 const { test, expect } = require('@playwright/test');
-const { HomePage } = require('../../pages/HomePage');
+const { HomePage } = require('@pages/HomePage');
+const { buildSearchTerm } = require('@utils/dataFactory');
 
-test.describe('Smoke entry @smoke @desktop', () => {
-  test('home logo should be visible @smoke @desktop', async ({ page }) => {
-    const home = new HomePage(page);
-    await home.goto();
-    await expect(home.logoImage).toBeVisible();
+test.describe('Home smoke tests @smoke @e2e', () => {
+  test('loads the homepage and shows the main search field', async ({ page }) => {
+    const homePage = new HomePage(page);
+    await homePage.goto();
+
+    await expect(homePage.searchInput).toBeVisible();
+    await expect(homePage.logo).toBeVisible();
+  });
+
+  test('searches for a generated term', async ({ page }) => {
+    const homePage = new HomePage(page);
+    const term = buildSearchTerm();
+
+    await homePage.goto();
+    await homePage.search(term);
+
+    await expect(page).toHaveURL(new RegExp(term, 'i'));
   });
 });
