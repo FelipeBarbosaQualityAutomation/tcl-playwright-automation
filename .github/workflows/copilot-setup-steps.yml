@@ -1,0 +1,32 @@
+name: Copilot automation setup
+
+on:
+  issues:
+    types: [opened]
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create issue triage summary
+        if: github.event_name == 'issues'
+        run: |
+          echo "New issue opened: ${{ github.event.issue.number }}"
+          echo "Title: ${{ github.event.issue.title }}"
+          echo "Body: ${{ github.event.issue.body }}"
+
+      - name: Confirm pull request workflow
+        if: github.event_name == 'pull_request'
+        run: |
+          echo "Pull request updated: ${{ github.event.pull_request.number }}"
+          echo "Branch: ${{ github.event.pull_request.head.ref }}"
