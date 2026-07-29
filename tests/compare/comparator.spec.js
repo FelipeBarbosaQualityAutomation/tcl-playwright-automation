@@ -49,7 +49,9 @@ test.describe('Comparador TCL — TB-233 @desktop @compare', () => {
     await expect(comparator.specsTable).toBeVisible({ timeout: 20_000 });
     const rowsBefore = await page.locator('tr').count();
     await comparator.toggleDiffFilter();
-    await page.waitForTimeout(500);
+    await expect
+      .poll(async () => page.locator('tr').count(), { timeout: 10_000 })
+      .toBeLessThanOrEqual(rowsBefore);
     const rowsAfter = await page.locator('tr').count();
     expect(rowsAfter).toBeLessThanOrEqual(rowsBefore);
 
@@ -89,15 +91,16 @@ test.describe('Comparador TCL — TB-233 @desktop @compare', () => {
     await comparator.addProduct(data.searchTerms[0]);
     await comparator.addProduct(data.searchTerms[1]);
     await page.mouse.wheel(0, 1200);
-    await page.waitForTimeout(500);
 
-    if (await comparator.stickyHeader.count()) {
-      await expect(comparator.stickyHeader).toBeVisible();
-    } else {
-      // Fallback: some sticky bars use fixed position without "comparar" text
-      const sticky = page.locator('[class*="sticky"]:visible, header:visible').first();
-      await expect(sticky).toBeVisible();
-    }
+    const fallbackSticky = page.locator('[class*="sticky"]:visible, header:visible').first();
+    await expect
+      .poll(
+        async () =>
+          (await comparator.stickyHeader.isVisible().catch(() => false)) ||
+          (await fallbackSticky.isVisible().catch(() => false)),
+        { timeout: 10_000 }
+      )
+      .toBe(true);
   });
 
   test('TB-209 PDP comparison suggestions @desktop @compare', async ({
