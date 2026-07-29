@@ -1,63 +1,82 @@
-# TCL Brasil — Playwright E2E (enterprise layout)
+# TCL Brasil — Playwright E2E
 
-Automação end-to-end com **Playwright** em **JavaScript (CommonJS)** para o e-commerce TCL Brasil (VTEX FastStore).
+Automação E2E em JavaScript (CommonJS) para a loja TCL Brasil, com ambientes isolados, Page Object Model, evidências de falha, Allure e alertas no Slack.
 
-## Ambientes
+## Ambientes oficiais
 
-| `ENV`          | `baseURL` padrão                     |
-| -------------- | ------------------------------------ |
-| `QA` (default) | `https://tclsempqa.myvtex.com`       |
-| `ADMINQA`      | `https://www.adminqa.lojatcl.com.br` |
-| `PROD`         | `https://www.lojatcl.com.br`         |
+| `ENV` | URL base | Uso |
+| --- | --- | --- |
+| `qa` | `https://tclsempqa.vtex.app` | Regressão completa em PRs e pushes |
+| `prod` | `https://www.lojatcl.com.br` | Somente smoke não invasivo |
 
-`BASE_URL` (se definido) sobrescreve o mapa de `ENV`.
+`BASE_URL` pode sobrescrever o domínio em uma execução controlada. Valores de `ENV` diferentes de `qa` e `prod` falham imediatamente.
 
-```bash
-ENV=QA npm test
-ENV=ADMINQA npm run test:desktop -- tests/compare
-ENV=PROD npm run test:smoke
-```
-
-## Estrutura
+## Estrutura canônica
 
 ```text
-tests/           # specs por domínio (auth, home, plp, pdp, minicart, …)
-pages/           # Page Objects de views principais (ex.: HomePage.js)
-components/      # POM modular reutilizável (Header, Footer, MiniCart, …)
-fixtures/        # massa estática
-utils/           # utilitários genéricos
-data/            # environments / variáveis por ambiente
-api/             # helpers de request
-helpers/         # helpers de lógica de teste
-constants/       # strings/seletores fixos
-global.setup.js  # bootstrap (auth/state futuro)
+.github/workflows/  # regressão QA e smoke de produção
+api/                # clientes de API
+components/         # componentes reutilizáveis
+data/               # resolução dos ambientes
+fixtures/           # massas de teste
+helpers/            # lógica compartilhada
+pages/              # Page Objects
+scripts/            # Allure e fallback Slack
+tests/              # specs organizadas por domínio
 playwright.config.js
 ```
 
-## Scripts
+Não existem frameworks ou pacotes de testes paralelos: a raiz é a única fonte de verdade.
 
-| Comando                         | Descrição              |
-| ------------------------------- | ---------------------- |
-| `npm test`                      | Suite completa         |
-| `npm run test:desktop`          | Project desktop        |
-| `npm run test:mobile`           | Project mobile         |
-| `npm run test:smoke`            | Apenas testes `@smoke` |
-| `npm run test:qa` / `test:prod` | Força ENV              |
-| `npm run allure:generate`       | Sanitiza + gera Allure |
-| `npm run slack:notify`          | Resumo Slack           |
+## Comandos
 
-## Tags
+| Comando | Finalidade |
+| --- | --- |
+| `npm test` | Executa a suíte usando o ambiente atual |
+| `npm run test:qa` | Regressão desktop e mobile em QA |
+| `npm run test:desktop` | Projeto desktop |
+| `npm run test:mobile` | Projeto mobile |
+| `npm run test:smoke` | Smoke seguro no domínio de produção |
+| `npm run allure:generate` | Sanitiza resultados e gera Allure HTML |
+| `npm run report` | Abre o relatório HTML do Playwright |
+| `npm run lint` | Executa ESLint |
 
-Todo spec deve carregar ao menos duas tags no título, ex.: `@smoke @desktop`.
+Instalação local:
 
-O project `smoke` usa `grep: /@smoke\\b/`.
+```bash
+npm ci
+npx playwright install --with-deps chromium
+cp .env.example .env
+npm run test:qa
+```
 
-## Requisitos
+## Produção segura
 
-- Node.js >= 18.18
-- `npm ci && npx playwright install --with-deps chromium`
-- `cp .env.example .env`
+O projeto `prod-smoke` executa somente `tests/smoke/**/*.spec.js` com `@smoke`. A suíte valida:
 
-## Store integrations
+- carregamento e componentes críticos;
+- busca e abertura de produtos;
+- preço e galeria da PDP;
+- inclusão e remoção no carrinho sem abrir checkout.
 
-Pacotes em `store-integrations/` ainda refletem o layout anterior (`qa-tests/`). Re-sincronize após estabilizar esta estrutura enterprise.
+Produção não recebe credenciais e não executa login, cadastro, newsletter, dados pessoais, checkout ou criação de pedido.
+
+## CI/CD
+
+- `e2e-qa.yml`: PR/push em `main`, `qa` e `staging`; regressão no QA oficial.
+- `e2e-prod-smoke.yml`: execução manual e de hora em hora; smoke não invasivo em produção.
+- Falhas mantêm trace, screenshot e vídeo.
+- Playwright HTML, JUnit, JSON, Allure HTML e resultados brutos são publicados como artefatos.
+- O histórico do Allure é restaurado para exibir tendências entre execuções.
+
+## TCL Playwright Bot
+
+O reporter lê:
+
+```dotenv
+SLACK_BOT_USER_OAUTH_TOKEN=xoxb-...
+SLACK_CHANNEL_ID=pw-tests
+SLACK_SEND_RESULTS=on-failure
+```
+
+No GitHub, o token deve ser um Actions Secret e o canal uma Actions Variable. O bot envia o resumo da falha e coloca os detalhes em thread. Consulte [docs/allure-slack.md](docs/allure-slack.md).
