@@ -11,22 +11,21 @@
     "test:debug": "npx playwright test --debug",
     "test:desktop": "npx playwright test --project=desktop",
     "test:mobile": "npx playwright test --project=mobile",
-    "test:smoke": "npx playwright test --project=smoke",
-    "test:qa": "ENV=qa npx playwright test",
-    "test:adminqa": "ENV=adminqa npx playwright test",
-    "test:prod": "ENV=prod npx playwright test",
+    "test:smoke": "ENV=prod npx playwright test --project=prod-smoke",
+    "test:qa": "ENV=qa npx playwright test --project=desktop --project=mobile",
+    "test:prod": "ENV=prod npx playwright test --project=prod-smoke",
     "report": "npx playwright show-report",
     "allure:sanitize": "node scripts/sanitize-allure-results.js",
     "allure:generate": "npm run allure:sanitize && allure generate allure-results --clean -o allure-report",
     "allure:open": "npm run allure:generate && allure open allure-report",
     "slack:notify": "node scripts/notify-slack.js",
-    "project:notify": "node helpers/notificador-projeto.js",
     "lint": "eslint . --ext .js,.cjs",
     "lint:fix": "eslint . --ext .js,.cjs --fix",
     "format": "prettier --ignore-path .prettierignore --write .",
     "format:check": "prettier --ignore-path .prettierignore --check .",
     "prepare": "husky",
-    "commit": "cz"
+    "commit": "cz",
+    "report:junit": "node -e \"console.log('JUnit: test-results/junit.xml')\""
   },
   "lint-staged": {
     "**/*.{js,cjs}": [
