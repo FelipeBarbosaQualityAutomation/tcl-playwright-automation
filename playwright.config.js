@@ -5,6 +5,10 @@ const { getBaseURL, getEnvName } = require('./data/environments');
 
 const baseURL = getBaseURL();
 const envName = getEnvName();
+const ciRunURL =
+  process.env.GITHUB_SERVER_URL && process.env.GITHUB_REPOSITORY && process.env.GITHUB_RUN_ID
+    ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
+    : undefined;
 
 const reporters = [['list'], ['html', { open: 'never' }]];
 
@@ -33,12 +37,14 @@ if (process.env.SLACK_BOT_USER_OAUTH_TOKEN && process.env.SLACK_CHANNEL_ID) {
     './node_modules/playwright-slack-report/dist/src/SlackReporter.js',
     {
       channels: [process.env.SLACK_CHANNEL_ID],
-      sendResults: 'always',
+      // Alert only on failures to avoid channel noise; use "always" for scheduled health checks.
+      sendResults: 'on-failure',
       showInThread: true,
       meta: [
         { key: 'ENV', value: envName },
         { key: 'Base URL', value: baseURL },
         { key: 'Project', value: process.env.PLAYWRIGHT_PROJECT || 'all' },
+        ...(ciRunURL ? [{ key: 'GitHub Actions', value: ciRunURL }] : []),
       ],
     },
   ]);
