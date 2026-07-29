@@ -4,10 +4,10 @@ Automação E2E em JavaScript (CommonJS) para a loja TCL Brasil, com ambientes i
 
 ## Ambientes oficiais
 
-| `ENV` | URL base | Uso |
-| --- | --- | --- |
-| `qa` | `https://tclsempqa.vtex.app` | Regressão completa em PRs e pushes |
-| `prod` | `https://www.lojatcl.com.br` | Somente smoke não invasivo |
+| `ENV`  | URL base                     | Uso                                |
+| ------ | ---------------------------- | ---------------------------------- |
+| `qa`   | `https://tclsempqa.vtex.app` | Regressão completa em PRs e pushes |
+| `prod` | `https://www.lojatcl.com.br` | Somente smoke não invasivo         |
 
 `BASE_URL` pode sobrescrever o domínio em uma execução controlada. Valores de `ENV` diferentes de `qa` e `prod` falham imediatamente.
 
@@ -30,16 +30,16 @@ Não existem frameworks ou pacotes de testes paralelos: a raiz é a única fonte
 
 ## Comandos
 
-| Comando | Finalidade |
-| --- | --- |
-| `npm test` | Executa a suíte usando o ambiente atual |
-| `npm run test:qa` | Regressão desktop e mobile em QA |
-| `npm run test:desktop` | Projeto desktop |
-| `npm run test:mobile` | Projeto mobile |
-| `npm run test:smoke` | Smoke seguro no domínio de produção |
-| `npm run allure:generate` | Sanitiza resultados e gera Allure HTML |
-| `npm run report` | Abre o relatório HTML do Playwright |
-| `npm run lint` | Executa ESLint |
+| Comando                   | Finalidade                              |
+| ------------------------- | --------------------------------------- |
+| `npm test`                | Executa a suíte usando o ambiente atual |
+| `npm run test:qa`         | Regressão desktop e mobile em QA        |
+| `npm run test:desktop`    | Projeto desktop                         |
+| `npm run test:mobile`     | Projeto mobile                          |
+| `npm run test:smoke`      | Smoke seguro no domínio de produção     |
+| `npm run allure:generate` | Sanitiza resultados e gera Allure HTML  |
+| `npm run report`          | Abre o relatório HTML do Playwright     |
+| `npm run lint`            | Executa ESLint                          |
 
 Instalação local:
 
