@@ -108,7 +108,7 @@ class MyAccountPage {
 
   async fillAddress({ zipCode, number, complement }) {
     await this.zipInput.fill(zipCode.replace(/\D/g, ''));
-    await this.page.waitForTimeout(1500);
+    await expect(this.numberInput).toBeVisible({ timeout: 15_000 });
     await this.numberInput.fill(number);
     if (complement) await this.complementInput.fill(complement);
   }
