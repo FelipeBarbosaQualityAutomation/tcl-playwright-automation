@@ -126,7 +126,7 @@ class CheckoutPage {
     await expect(this.shipPostalCode).toBeVisible({ timeout: 30_000 });
     await this.shipPostalCode.fill('');
     await this.shipPostalCode.fill(zipCode.replace(/\D/g, ''));
-    await this.page.waitForTimeout(2000);
+    await expect(this.shipNumber).toBeVisible({ timeout: 20_000 });
   }
 
   async typeReceiverName(name) {
@@ -136,14 +136,20 @@ class CheckoutPage {
   async typeStreetNumber(number = '123') {
     await expect(this.shipNumber).toBeVisible({ timeout: 20_000 });
     await this.shipNumber.fill(number);
-    // Wait for shipping options / address validation to settle.
-    await this.page.waitForTimeout(1500);
     const option = this.page
       .locator(
         '.shp-method-option, [class*="leanShippingOption"], .vtex-omnishipping-1-x-leanShippingText'
       )
       .locator('visible=true')
       .first();
+    await expect
+      .poll(
+        async () =>
+          (await option.isVisible().catch(() => false)) ||
+          (await this.goToPayment.isEnabled().catch(() => false)),
+        { timeout: 20_000 }
+      )
+      .toBe(true);
     if (await option.isVisible().catch(() => false)) {
       await option.click().catch(() => {});
     }
