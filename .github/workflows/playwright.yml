@@ -37,6 +37,10 @@ jobs:
       # Default QA; workflow_dispatch pode escolher prod. BASE_URL (secret) sobrescreve o mapa ENV.
       ENV: ${{ github.event.inputs.env || 'qa' }}
       BASE_URL: ${{ secrets.BASE_URL }}
+      PLAYWRIGHT_PROJECT: ${{ matrix.project }}
+      SLACK_BOT_USER_OAUTH_TOKEN: ${{ secrets.SLACK_BOT_USER_OAUTH_TOKEN }}
+      SLACK_CHANNEL_ID: ${{ vars.SLACK_CHANNEL_ID }}
+      # Legacy webhook fallback; remove after the bot integration is validated.
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
       ALLURE_REPORT_URL: ${{ secrets.ALLURE_REPORT_URL }}
     steps:
@@ -109,8 +113,8 @@ jobs:
           path: allure-report/
           retention-days: 30
 
-      - name: Notificar Slack
-        if: always()
+      - name: Notificar Slack via webhook (fallback)
+        if: always() && env.SLACK_BOT_USER_OAUTH_TOKEN == ''
         run: npm run slack:notify
 
       - name: Garantir labels de falha de automação
