@@ -91,13 +91,16 @@ class CartPage {
    * @param {string} sku
    */
   async removeItem(sku) {
+    const rowsBefore = await this.cartRows.count();
     const remove = this.page.locator(`#item-remove-${sku}`).locator('visible=true');
     if (await remove.count()) {
       await remove.click();
     } else {
       await this.page.locator('.item-link-remove').locator('visible=true').first().click();
     }
-    await this.page.waitForTimeout(1500);
+    await expect
+      .poll(async () => this.cartRows.count(), { timeout: 15_000 })
+      .toBeLessThan(rowsBefore);
   }
 
   /**
@@ -107,15 +110,20 @@ class CartPage {
     if (skus.length) {
       for (const sku of skus) {
         const btn = this.page.locator(`#item-remove-${sku}`).locator('visible=true');
-        if (await btn.count()) await btn.click();
-        await this.page.waitForTimeout(800);
+        if (!(await btn.count())) continue;
+        await btn.click();
+        await expect(btn).toHaveCount(0, { timeout: 15_000 });
       }
     }
+
     for (let i = 0; i < 8; i += 1) {
       const btn = this.page.locator('.item-link-remove').locator('visible=true').first();
       if (!(await btn.count())) break;
+      const rowsBefore = await this.cartRows.count();
       await btn.click();
-      await this.page.waitForTimeout(800);
+      await expect
+        .poll(async () => this.cartRows.count(), { timeout: 15_000 })
+        .toBeLessThan(rowsBefore);
     }
   }
 
@@ -243,7 +251,6 @@ class CartPage {
       await this.zipInput.blur().catch(() => {});
       await this.zipInput.press('Enter').catch(() => {});
     }
-    await this.page.waitForTimeout(2500);
   }
 
   async expectShippingAvailable() {
@@ -270,7 +277,6 @@ class CartPage {
     await this.openCouponField();
     await this.couponInput.fill(code);
     await this.couponAddButton.click();
-    await this.page.waitForTimeout(2000);
   }
 
   /**
