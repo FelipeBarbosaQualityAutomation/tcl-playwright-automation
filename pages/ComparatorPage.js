@@ -91,8 +91,17 @@ class ComparatorPage {
    */
   async searchInModal(term) {
     await this.searchInput.fill(term);
-    await this.page.keyboard.press('Enter');
-    await this.page.waitForTimeout(1000);
+    await this.searchInput.press('Enter');
+    const results = this.searchModal.locator(
+      '[data-testid="fs-product-card"], article, li, input[type="checkbox"]'
+    );
+    await expect
+      .poll(
+        async () =>
+          (await results.count()) > 0 || (await this.emptySearchMsg.isVisible().catch(() => false)),
+        { timeout: 15_000 }
+      )
+      .toBe(true);
   }
 
   /**
@@ -124,8 +133,11 @@ class ComparatorPage {
   async addProduct(term) {
     await this.openSearchSlot();
     await this.searchInModal(term);
+    const cardsBefore = await this.productCards.count();
     await this.selectFirstResultAndCompare();
-    await this.page.waitForTimeout(800);
+    await expect
+      .poll(async () => this.productCards.count(), { timeout: 20_000 })
+      .toBeGreaterThan(cardsBefore);
   }
 
   async expectCardsAtLeast(count) {
