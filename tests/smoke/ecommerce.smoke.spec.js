@@ -1,95 +1,59 @@
 const { test, expect } = require('@playwright/test');
 const { Header } = require('../../components/Header');
 const { ProductPage } = require('../../pages/ProductPage');
-const { CartPage } = require('../../pages/CartPage');
-const { CheckoutPage } = require('../../pages/CheckoutPage');
-const { LoginPage } = require('../../pages/LoginPage');
+const { MiniCart } = require('../../components/MiniCart');
 const { resolveProducts } = require('../../helpers/products');
-const { getCredentials } = require('../../helpers/credentials');
 const { skipIfStorefrontBlocked } = require('../../helpers/storefront');
-const personalData = require('../../fixtures/personalData.json');
-const addressData = require('../../fixtures/addressData.json');
-const accessData = require('../../fixtures/accessData.json');
 
-const firstName = 'QA';
-const lastName = 'Automation';
-
-test.describe('[SMK] Smoke (Cypress parity) @smoke @desktop', () => {
-  test.describe.configure({ timeout: 120_000 });
-
-  test('[SMK-001] Close an order and pay with Pix @smoke @desktop @order', async ({
+test.describe('Production health — safe ecommerce @smoke @desktop @prod-safe', () => {
+  test('search should open a populated product listing @smoke @desktop @prod-safe', async ({
     page,
-    request,
-    baseURL,
   }) => {
-    const { product01 } = await resolveProducts(request, baseURL);
     const header = new Header(page);
     await header.gotoHome();
-    if (await skipIfStorefrontBlocked(page)) return;
+    await header.searchFor(process.env.SEARCH_TERM || 'TV');
 
-    const pdp = new ProductPage(page);
-    await pdp.goto(product01.url);
-    await pdp.expectLoaded();
-    await pdp.addToCart();
-
-    const cart = new CartPage(page);
-    await cart.minicart.goToCheckout();
-    await page.waitForURL(/checkout/, { timeout: 45_000 });
-    await cart.clickPlaceOrder();
-
-    const checkout = new CheckoutPage(page);
-    const email = `qa+${Date.now()}@mailinator.com`;
-    await checkout.fillGuestProfile({
-      email,
-      firstName,
-      lastName,
-      document: personalData[0].documentID,
-      phone: personalData[0].phone,
-    });
-    await checkout.typeZipCode(addressData[0].zipCode);
-    await checkout.typeReceiverName(firstName);
-    await checkout.typeStreetNumber('123');
-    await checkout.clickGoToPayment();
-    await checkout.selectPix();
+    await expect(page).toHaveURL(/[?&]q=|\/s\?/);
+    const cards = page
+      .getByTestId('fs-product-card')
+      .or(page.locator('[data-fs-product-card], [data-testid="product-card"]'));
+    await expect(cards.first()).toBeVisible({ timeout: 20_000 });
   });
 
-  test('[SMK-002] Validate price block @smoke @desktop @pdp', async ({
+  test('PDP should expose critical product data @smoke @desktop @prod-safe', async ({
     page,
     request,
     baseURL,
   }) => {
     const { product01 } = await resolveProducts(request, baseURL);
     const pdp = new ProductPage(page);
+
     await pdp.goto(product01.url);
     if (await skipIfStorefrontBlocked(page)) return;
+
     await pdp.expectLoaded();
     await pdp.expectPriceBlock();
+    await pdp.expectGallery();
   });
 
-  test('[SMK-003] Calculate valid shipping in the product page @smoke @desktop @pdp', async ({
+  test('cart simulation should add and remove an item without checkout @smoke @desktop @prod-safe', async ({
     page,
     request,
     baseURL,
   }) => {
     const { product01 } = await resolveProducts(request, baseURL);
     const pdp = new ProductPage(page);
+    const cart = new MiniCart(page);
+
     await pdp.goto(product01.url);
     if (await skipIfStorefrontBlocked(page)) return;
-    await pdp.expectLoaded();
-    await pdp.calculateShipping(addressData[0].zipCode);
-    await pdp.expectShippingOptions();
-  });
 
-  test('[SMK-004] Login with valid e-mail and password @smoke @desktop @auth', async ({ page }) => {
-    if (!getCredentials().configured) {
-      await expect(page.locator('body')).toBeVisible();
-      return;
-    }
-    const login = new LoginPage(page);
-    await login.openFromHome();
-    if (await skipIfStorefrontBlocked(page)) return;
-    const { email, password } = getCredentials();
-    await login.login(email, password);
-    await login.expectAuthState('logged', accessData.cookieAuth);
+    await pdp.expectLoaded();
+    await pdp.addToCart();
+    await cart.waitForOpen();
+    await expect(cart.cartItem.first()).toBeVisible();
+
+    await cart.removeItem();
+    await expect(cart.items).toHaveCount(0);
   });
 });
