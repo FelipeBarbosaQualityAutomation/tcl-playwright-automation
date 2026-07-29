@@ -76,12 +76,17 @@ class LoginPage {
         )
         .toBe(true);
     } else {
-      await this.page.waitForTimeout(2000);
-      const cookies = await this.page.context().cookies();
-      const hasAuth = cookies.some(
-        (c) => c.name.includes(cookieName) || /VtexIdclientAutCookie/i.test(c.name)
-      );
-      expect(hasAuth).toBe(false);
+      await expect
+        .poll(
+          async () => {
+            const cookies = await this.page.context().cookies();
+            return cookies.some(
+              (c) => c.name.includes(cookieName) || /VtexIdclientAutCookie/i.test(c.name)
+            );
+          },
+          { timeout: 10_000 }
+        )
+        .toBe(false);
     }
   }
 

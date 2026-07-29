@@ -81,8 +81,8 @@ class MyAccountPage {
   }
 
   async savePersonal() {
+    await expect(this.savePersonalData).toBeEnabled();
     await this.savePersonalData.click();
-    await this.page.waitForTimeout(2000);
   }
 
   async expectNameSaved(firstName) {
@@ -108,14 +108,14 @@ class MyAccountPage {
 
   async fillAddress({ zipCode, number, complement }) {
     await this.zipInput.fill(zipCode.replace(/\D/g, ''));
-    await this.page.waitForTimeout(1500);
+    await expect(this.numberInput).toBeVisible({ timeout: 15_000 });
     await this.numberInput.fill(number);
     if (complement) await this.complementInput.fill(complement);
   }
 
   async saveNewAddress() {
+    await expect(this.saveAddress).toBeEnabled();
     await this.saveAddress.click();
-    await this.page.waitForTimeout(2000);
   }
 
   async expectAddressTable() {
@@ -134,7 +134,7 @@ class MyAccountPage {
 
   async deleteCurrentAddress() {
     await this.deleteAddress.click();
-    await this.page.waitForTimeout(1500);
+    await expect(this.deleteAddress).toBeHidden({ timeout: 15_000 });
   }
 
   async expectNoAddresses() {

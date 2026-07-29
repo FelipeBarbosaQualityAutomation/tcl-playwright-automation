@@ -1,37 +1,42 @@
 /**
- * URLs de ambiente do FastStore TCL Brasil.
- * Qualquer URL pode ser sobrescrita com process.env.BASE_URL.
+ * URLs oficiais dos ambientes TCL Brasil.
+ * BASE_URL pode sobrescrever o domínio para execuções controladas.
  */
-const ENVIRONMENTS = {
-  qa: 'https://tclsempqa.myvtex.com',
-  adminqa: 'https://www.adminqa.lojatcl.com.br',
+const ENVIRONMENTS = Object.freeze({
+  qa: 'https://tclsempqa.vtex.app',
   prod: 'https://www.lojatcl.com.br',
-};
+});
 
 /**
- * Nome do ambiente ativo (default: qa).
- * Aceita ENV=qa|prod (case-insensitive) e aliases QA/PROD.
- * @returns {'qa'|'prod'|string}
+ * @returns {'qa'|'prod'}
  */
 function getEnvName() {
   const raw = (process.env.ENV || 'qa').trim().toLowerCase();
-  if (raw === 'production' || raw === 'prd') return 'prod';
-  if (raw === 'admin-qa' || raw === 'admin_qa') return 'adminqa';
-  if (raw === 'quality' || raw === 'homolog' || raw === 'hml') return 'qa';
-  return raw || 'qa';
+  const aliases = {
+    quality: 'qa',
+    homolog: 'qa',
+    homologacao: 'qa',
+    hml: 'qa',
+    production: 'prod',
+    prd: 'prod',
+  };
+  const envName = aliases[raw] || raw;
+
+  if (!Object.hasOwn(ENVIRONMENTS, envName)) {
+    throw new Error(`ENV inválido: "${raw}". Use ENV=qa ou ENV=prod.`);
+  }
+
+  return envName;
 }
 
 /**
- * Resolve a baseURL do Playwright.
- * Prioridade: BASE_URL > mapa ENV > default QA.
+ * Prioridade: BASE_URL > domínio oficial do ENV.
  * @returns {string}
  */
 function getBaseURL() {
-  if (process.env.BASE_URL) {
-    return process.env.BASE_URL.replace(/\/$/, '');
-  }
-  const envName = getEnvName();
-  return ENVIRONMENTS[envName] || ENVIRONMENTS.qa;
+  const candidate = (process.env.BASE_URL || ENVIRONMENTS[getEnvName()]).trim();
+  const url = new URL(candidate);
+  return url.toString().replace(/\/$/, '');
 }
 
 module.exports = {

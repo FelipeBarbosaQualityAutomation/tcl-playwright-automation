@@ -62,15 +62,16 @@ class BannerPromotion {
         await target.click({ force: true });
       }
 
-      const reached = await this.currentBullet
-        .getAttribute('aria-controls')
-        .then((value) => value === expectedControls)
+      const reached = await expect
+        .poll(
+          async () => (await this.currentBullet.getAttribute('aria-controls')) === expectedControls,
+          { timeout: 2_000, intervals: [100, 250, 500] }
+        )
+        .toBe(true)
+        .then(() => true)
         .catch(() => false);
 
-      if (!reached) {
-        await this.page.waitForTimeout(350);
-        continue;
-      }
+      if (!reached) continue;
 
       await expect
         .poll(
