@@ -1,12 +1,12 @@
-const { expect } = require('@playwright/test');
-const { MiniCart } = require('../components/MiniCart');
-const { ProductPage } = require('./ProductPage');
+import { expect } from '@playwright/test';
+import { MiniCart } from '../components/MiniCart.js';
+import { ProductPage } from './ProductPage.js';
 
 /**
  * VTEX Checkout cart step (`/checkout#/cart`) plus helpers to seed it from PDP.
  * Checkout DOM often keeps hidden template duplicates — prefer visible locators.
  */
-class CartPage {
+export class CartPage {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -315,4 +315,4 @@ class CartPage {
   }
 }
 
-module.exports = { CartPage };
+export default CartPage;

@@ -1,7 +1,7 @@
 /**
  * Utilitário de leitura e validação do window.dataLayer para o Playwright
  */
-class DataLayerHelper {
+export class DataLayerHelper {
   constructor(page) {
     this.page = page;
   }
@@ -10,7 +10,7 @@ class DataLayerHelper {
    * Retorna todo o array window.dataLayer
    */
   async getAll() {
-    return await this.page.evaluate(() => window.dataLayer || []);
+    return this.page.evaluate(() => window.dataLayer || []);
   }
 
   /**
@@ -35,7 +35,7 @@ class DataLayerHelper {
    * Executa a auditoria TCLAnalyticsQA.audit() na página atual
    */
   async runAudit() {
-    return await this.page.evaluate(() => {
+    return this.page.evaluate(() => {
       if (window.TCLAnalyticsQA) {
         return window.TCLAnalyticsQA.audit();
       }
@@ -53,4 +53,4 @@ class DataLayerHelper {
   }
 }
 
-module.exports = DataLayerHelper;
+export default DataLayerHelper;

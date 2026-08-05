@@ -1,12 +1,12 @@
-const { expect } = require('@playwright/test');
-const { CookieConsent } = require('../components/CookieConsent');
-const { MiniCart } = require('../components/MiniCart');
+import { expect } from '@playwright/test';
+import { CookieConsent } from '../components/CookieConsent.js';
+import { MiniCart } from '../components/MiniCart.js';
 
 /**
  * Page Object para a Página de Detalhes do Produto (PDP)
  * Otimizado para VTEX FastStore com seletores resilientes e validação de hidratação.
  */
-class ProductPage {
+export class ProductPage {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -17,7 +17,7 @@ class ProductPage {
 
     // --- 1. HERO & IDENTIFICAÇÃO DO PRODUTO ---
     this.title = page.getByRole('heading', { level: 1 });
-    this.priceContainer = page.locator('[data-fs-price], .product-price, [class*="price"]').first();
+    this.priceContainer = page.getByTestId('price').first();
     this.buyButton = page
       .getByTestId('buy-button')
       .or(page.getByRole('button', { name: /^comprar$/i }))
@@ -77,6 +77,17 @@ class ProductPage {
     await this.cookies.acceptIfVisible();
   }
 
+  async expectLoaded() {
+    await expect(this.page).toHaveURL(/\/p(?:[/?#]|$)/);
+    await expect(this.title).toBeVisible();
+    await expect(this.priceContainer).toBeVisible();
+  }
+
+  async getDisplayedPrice() {
+    await expect(this.priceContainer).toContainText(/R\$\s*[\d.]+,\d{2}/);
+    return (await this.priceContainer.innerText()).trim();
+  }
+
   async selectSku(option) {
     const skuOption = this.page.getByRole('button', { name: new RegExp(option, 'i') });
     await skuOption.scrollIntoViewIfNeeded();
@@ -120,9 +131,10 @@ class ProductPage {
 
   async closePaymentOptions() {
     await this.page.keyboard.press('Escape');
-    if (await this.paymentModal.isVisible().catch(() => false)) {
-      await this.paymentModalClose.click().catch(() => {});
+    if (await this.paymentModal.isVisible()) {
+      await this.paymentModalClose.click();
     }
+    await expect(this.paymentModal).toBeHidden();
   }
 
   async submitNotifyMe(name, email) {
@@ -138,4 +150,4 @@ class ProductPage {
   }
 }
 
-module.exports = { ProductPage };
+export default ProductPage;

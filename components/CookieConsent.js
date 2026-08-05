@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test';
+
 /**
  * PrivacyTools cookie consent (banner + floating revoke cookie).
  *
@@ -26,20 +28,20 @@ export class CookieConsent {
     if (!(await this.banner.count())) return false;
     const invisible = await this.banner.evaluate((el) => el.classList.contains('cc-invisible'));
     if (invisible) return false;
-    return this.acceptAll.isVisible().catch(() => false);
+    return this.acceptAll.isVisible();
   }
 
   async acceptIfVisible() {
-    if (await this.acceptAll.isVisible().catch(() => false)) {
+    if (await this.acceptAll.isVisible()) {
       await this.acceptAll.click();
-      await this.revokeLogo.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => {});
+      await expect(this.acceptAll).toBeHidden();
     }
   }
 
   async denyIfVisible() {
-    if (await this.denyAll.isVisible().catch(() => false)) {
+    if (await this.denyAll.isVisible()) {
       await this.denyAll.click();
-      await this.revokeLogo.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => {});
+      await expect(this.denyAll).toBeHidden();
     }
   }
 
