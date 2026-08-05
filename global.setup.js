@@ -4,17 +4,9 @@
  *
  * @param {import('@playwright/test').FullConfig} config
  */
-async function globalSetup(config) {
+export default async function globalSetup(config) {
   const baseURL = config.projects?.[0]?.use?.baseURL || process.env.BASE_URL;
   const envName = (process.env.ENV || 'QA').toUpperCase();
-
-  // Placeholder: add login + storageState persistence when auth flows are automated.
-  // Example:
-  //   const browser = await chromium.launch();
-  //   const page = await browser.newPage({ baseURL });
-  //   // ... login ...
-  //   await page.context().storageState({ path: 'playwright/.auth/user.json' });
-  //   await browser.close();
 
   if (!baseURL) {
     throw new Error(
@@ -24,5 +16,3 @@ async function globalSetup(config) {
 
   process.stdout.write(`[global.setup] ENV=${envName} baseURL=${baseURL}\n`);
 }
-
-module.exports = globalSetup;

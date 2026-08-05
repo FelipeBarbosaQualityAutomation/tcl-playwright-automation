@@ -5,7 +5,7 @@
  * After accept/deny, floating cookie icon reopens management:
  * img[alt="Logotipo do Banner de Gerenciamento de Cookies"]
  */
-class CookieConsent {
+export class CookieConsent {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -16,7 +16,6 @@ class CookieConsent {
     this.denyAll = page.getByRole('button', { name: 'Recusar tudo' });
     this.preferences = page.getByRole('button', { name: 'Preferências' });
     this.closeBanner = page.getByRole('button', { name: 'Fechar banner de cookies' });
-    // Selected node: floating cookie logo (reopen)
     this.revokeLogo = page.getByRole('img', {
       name: 'Logotipo do Banner de Gerenciamento de Cookies',
     });
@@ -50,4 +49,4 @@ class CookieConsent {
   }
 }
 
-module.exports = { CookieConsent };
+export default CookieConsent;

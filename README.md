@@ -1,82 +1,79 @@
-# TCL Brasil — Playwright E2E
+# TCL Brasil — Playwright Production Smoke
 
-Automação E2E em JavaScript (CommonJS) para a loja TCL Brasil, com ambientes isolados, Page Object Model, evidências de falha, Allure e alertas no Slack.
+Projeto 100% Playwright em JavaScript para validar a Home Page da Loja TCL Brasil em produção.
+A suíte atual foi simplificada para um health check não invasivo e resiliente a FastStore/VTEX,
+lazy loading por `react-intersection-observer`, skeleton screens, banners LGPD e modais.
 
-## Ambientes oficiais
-
-| `ENV`  | URL base                     | Uso                                |
-| ------ | ---------------------------- | ---------------------------------- |
-| `qa`   | `https://tclsempqa.vtex.app` | Regressão completa em PRs e pushes |
-| `prod` | `https://www.lojatcl.com.br` | Somente smoke não invasivo         |
-
-`BASE_URL` pode sobrescrever o domínio em uma execução controlada. Valores de `ENV` diferentes de `qa` e `prod` falham imediatamente.
-
-## Estrutura canônica
+## Arquitetura
 
 ```text
-.github/workflows/  # regressão QA e smoke de produção
-api/                # clientes de API
-components/         # componentes reutilizáveis
-data/               # resolução dos ambientes
-fixtures/           # massas de teste
-helpers/            # lógica compartilhada
-pages/              # Page Objects
-scripts/            # Allure e fallback Slack
-tests/              # specs organizadas por domínio
-playwright.config.js
+.github/workflows/production-smoke.yml  # CI único de Production Health Check - Smoke
+pages/HomePage.js                       # POM resiliente da Home, exportado como TCLHomePage
+tcl_home_page.js                        # entrada canônica do POM para os testes
+tests/home.spec.js                      # suíte Playwright de smoke/regressão da Home
+playwright.config.js                    # configuração global do Playwright
 ```
 
-Não existem frameworks ou pacotes de testes paralelos: a raiz é a única fonte de verdade.
+## Page Object Model
 
-## Comandos
+O arquivo `tcl_home_page.js` exporta a classe `TCLHomePage`, implementada em `pages/HomePage.js`.
+O POM concentra os contratos da Home:
 
-| Comando                   | Finalidade                              |
-| ------------------------- | --------------------------------------- |
-| `npm test`                | Executa a suíte usando o ambiente atual |
-| `npm run test:qa`         | Regressão desktop e mobile em QA        |
-| `npm run test:desktop`    | Projeto desktop                         |
-| `npm run test:mobile`     | Projeto mobile                          |
-| `npm run test:smoke`      | Smoke seguro no domínio de produção     |
-| `npm run allure:generate` | Sanitiza resultados e gera Allure HTML  |
-| `npm run report`          | Abre o relatório HTML do Playwright     |
-| `npm run lint`            | Executa ESLint                          |
+- navegação com `domcontentloaded` e timeout estendido;
+- tratamento silencioso de cookies e modais promocionais;
+- locators FastStore/VTEX por `data-fs-*` e `data-testid`;
+- espera de vitrines lazy-loaded;
+- transição segura de skeletons para cards reais;
+- helpers para busca, contagem de produtos, clique em card e smoke check consolidado.
 
-Instalação local:
+## Instalação local
 
 ```bash
 npm ci
 npx playwright install --with-deps chromium
-cp .env.example .env
-npm run test:qa
 ```
 
-## Produção segura
+## Como executar
 
-O projeto `prod-smoke` executa somente `tests/smoke/**/*.spec.js` com `@smoke`. A suíte valida:
+Smoke de produção:
 
-- carregamento e componentes críticos;
-- busca e abertura de produtos;
-- preço e galeria da PDP;
-- inclusão e remoção no carrinho sem abrir checkout.
-
-Produção não recebe credenciais e não executa login, cadastro, newsletter, dados pessoais, checkout ou criação de pedido.
-
-## CI/CD
-
-- `e2e-qa.yml`: PR/push em `main`, `qa` e `staging`; regressão no QA oficial.
-- `e2e-prod-smoke.yml`: execução manual e de hora em hora; smoke não invasivo em produção.
-- Falhas mantêm trace, screenshot e vídeo.
-- Playwright HTML, JUnit, JSON, Allure HTML e resultados brutos são publicados como artefatos.
-- O histórico do Allure é restaurado para exibir tendências entre execuções.
-
-## TCL Playwright Bot
-
-O reporter lê:
-
-```dotenv
-SLACK_BOT_USER_OAUTH_TOKEN=xoxb-...
-SLACK_CHANNEL_ID=pw-tests
-SLACK_SEND_RESULTS=on-failure
+```bash
+npm run test:smoke
 ```
 
-No GitHub, o token deve ser um Actions Secret e o canal uma Actions Variable. O bot envia o resumo da falha e coloca os detalhes em thread. Consulte [docs/allure-slack.md](docs/allure-slack.md).
+Execução geral Playwright:
+
+```bash
+npm test
+```
+
+Modo headed para depuração visual:
+
+```bash
+npm run test:headed
+```
+
+Abrir o relatório HTML:
+
+```bash
+npm run test:report
+```
+
+## CI/CD — Production Health Check - Smoke
+
+O workflow `.github/workflows/production-smoke.yml` executa exclusivamente o smoke de produção.
+Ele roda em quatro situações:
+
+- manualmente via `workflow_dispatch`;
+- por agendamento a cada 6 horas;
+- em `push` para `main`;
+- em `pull_request` contra `main`.
+
+Etapas do job:
+
+1. checkout do repositório;
+2. setup do Node.js 24;
+3. instalação com `npm ci`;
+4. instalação do Chromium do Playwright;
+5. execução de `npx playwright test --grep "@smoke"` com `ENV=prod`;
+6. upload de `playwright-report/` e `test-results/` como artifacts por 30 dias.
