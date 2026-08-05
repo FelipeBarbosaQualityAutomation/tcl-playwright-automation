@@ -1,10 +1,10 @@
-const { expect } = require('@playwright/test');
+import { expect } from '@playwright/test';
 
 /**
  * BannerPromotion — main home hero carousel (#fs-carousel inside container).
  * Slides are CMS cadastráveis (image alt + link href).
  */
-class BannerPromotion {
+export class BannerPromotion {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -55,39 +55,13 @@ class BannerPromotion {
    */
   async goToPage(pageNumber) {
     const expectedControls = `fs-carousel-carousel-item-${pageNumber - 1}`;
+    const target = this.pageTab(pageNumber);
 
-    for (let attempt = 0; attempt < 4; attempt += 1) {
-      const target = this.pageTab(pageNumber);
-      if ((await target.count()) > 0) {
-        await target.click({ force: true });
-      }
-
-      const reached = await expect
-        .poll(
-          async () => (await this.currentBullet.getAttribute('aria-controls')) === expectedControls,
-          { timeout: 2_000, intervals: [100, 250, 500] }
-        )
-        .toBe(true)
-        .then(() => true)
-        .catch(() => false);
-
-      if (!reached) continue;
-
-      await expect
-        .poll(
-          async () => {
-            const slide = await this.visibleSlide();
-            return !!(slide.alt && slide.href);
-          },
-          { timeout: 5_000 }
-        )
-        .toBe(true);
-      return;
-    }
-
-    await expect(this.currentBullet).toHaveAttribute('aria-controls', expectedControls, {
-      timeout: 3_000,
-    });
+    await expect(target).toBeVisible();
+    await target.click();
+    await expect(this.currentBullet).toHaveAttribute('aria-controls', expectedControls);
+    await expect(this.visibleImage()).toBeVisible();
+    await expect(this.visibleLink()).toHaveAttribute('href', /\S+/);
   }
 
   /** @param {number} index 0-based bullet index */
@@ -141,4 +115,4 @@ class BannerPromotion {
   }
 }
 
-module.exports = { BannerPromotion };
+export default BannerPromotion;

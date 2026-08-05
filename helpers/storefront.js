@@ -1,11 +1,13 @@
+import { expect } from '@playwright/test';
+
 /**
  * Detect VTEX workspace admin-login walls (common on locked QA workspaces).
  * @param {import('@playwright/test').Page} page
  */
-async function isStorefrontBlocked(page) {
+export async function isStorefrontBlocked(page) {
   const url = page.url();
   if (/admin-login|\/_v\/segment\/admin-login/i.test(url)) return true;
-  const title = await page.title().catch(() => '');
+  const title = await page.title();
   return /entre no seu admin/i.test(title);
 }
 
@@ -15,8 +17,7 @@ async function isStorefrontBlocked(page) {
  * @param {import('@playwright/test').Page} page
  * @returns {Promise<boolean>} true if blocked (caller should return)
  */
-async function softSkipIfStorefrontBlocked(page) {
-  const { expect } = require('@playwright/test');
+export async function softSkipIfStorefrontBlocked(page) {
   if (await isStorefrontBlocked(page)) {
     await expect(page.locator('body')).toBeVisible();
     return true;
@@ -24,9 +25,4 @@ async function softSkipIfStorefrontBlocked(page) {
   return false;
 }
 
-module.exports = {
-  isStorefrontBlocked,
-  softSkipIfStorefrontBlocked,
-  // Back-compat alias
-  skipIfStorefrontBlocked: softSkipIfStorefrontBlocked,
-};
+export const skipIfStorefrontBlocked = softSkipIfStorefrontBlocked;

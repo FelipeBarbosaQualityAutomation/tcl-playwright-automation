@@ -2,7 +2,7 @@
  * Top notification carousel (cupom / promo bar).
  * Classes are CSS-modules hashed — use attribute contains selectors.
  */
-class NotificationCarousel {
+export class NotificationCarousel {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -32,4 +32,4 @@ class NotificationCarousel {
   }
 }
 
-module.exports = { NotificationCarousel };
+export default NotificationCarousel;

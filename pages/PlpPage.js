@@ -1,10 +1,11 @@
-const { expect } = require('@playwright/test');
-const { CookieConsent } = require('../components/CookieConsent');
+import { expect } from '@playwright/test';
+import { CookieConsent } from '../components/CookieConsent.js';
+import { revealLazyContent } from '../helpers/uiResilience.js';
 
 /**
  * Category / search listing (FastStore PLP).
  */
-class PlpPage {
+export class PlpPage {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -27,13 +28,11 @@ class PlpPage {
    * @param {string} path
    */
   async goto(path) {
+    await this.cookies.installAutoDismiss();
     await this.page.goto(path);
     await this.page.waitForLoadState('domcontentloaded');
     await this.cookies.acceptIfVisible();
-    await this.productCards
-      .first()
-      .waitFor({ state: 'visible', timeout: 30_000 })
-      .catch(() => {});
+    await revealLazyContent(this.page, this.productCards);
   }
 
   async expectLoaded() {
@@ -53,7 +52,7 @@ class PlpPage {
    * @param {string} accordionLabel
    */
   async openFilterAccordion(accordionLabel) {
-    if (await this.filtersButton.isVisible().catch(() => false)) {
+    if (await this.filtersButton.isVisible()) {
       await this.filtersButton.click();
     }
     await expect(this.filtersPanel).toBeVisible({ timeout: 15_000 });
@@ -61,7 +60,7 @@ class PlpPage {
       .getByRole('button', { name: new RegExp(accordionLabel, 'i') })
       .or(this.filtersPanel.getByText(new RegExp(`^${accordionLabel}$`, 'i')))
       .first();
-    if (await trigger.isVisible().catch(() => false)) {
+    if (await trigger.isVisible()) {
       await trigger.click();
     }
   }
@@ -115,10 +114,10 @@ class PlpPage {
 
   async expectEmptyResults() {
     await expect(this.emptyResults.or(this.totalProductCount)).toBeVisible({ timeout: 20_000 });
-    if (await this.totalProductCount.isVisible().catch(() => false)) {
+    if (await this.totalProductCount.isVisible()) {
       await expect(this.totalProductCount).toContainText(/0/);
     }
   }
 }
 
-module.exports = { PlpPage };
+export default PlpPage;

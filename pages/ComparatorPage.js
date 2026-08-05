@@ -1,11 +1,11 @@
-const { expect } = require('@playwright/test');
-const { CookieConsent } = require('../components/CookieConsent');
+import { expect } from '@playwright/test';
+import { CookieConsent } from '../components/CookieConsent.js';
 
 /**
  * Product Comparator (épico TB-233) — FastStore page `/comparador`.
  * Selectors stay flexible until CMS/testids stabilize post release.
  */
-class ComparatorPage {
+export class ComparatorPage {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -67,14 +67,11 @@ class ComparatorPage {
     const response = await this.page.goto(path, { waitUntil: 'domcontentloaded' });
     await this.cookies.acceptIfVisible();
     if (response && response.status() >= 400) return false;
-    if (/404|n[aã]o encontrada|page not found/i.test(await this.page.title().catch(() => ''))) {
+    if (/404|n[aã]o encontrada|page not found/i.test(await this.page.title())) {
       return false;
     }
     // Soft check: empty body / next error page
-    const body = await this.page
-      .locator('body')
-      .innerText()
-      .catch(() => '');
+    const body = await this.page.locator('body').innerText();
     if (/404|p[aá]gina n[aã]o encontrada/i.test(body) && !/compar/i.test(body)) {
       return false;
     }
@@ -96,11 +93,9 @@ class ComparatorPage {
       '[data-testid="fs-product-card"], article, li, input[type="checkbox"]'
     );
     await expect
-      .poll(
-        async () =>
-          (await results.count()) > 0 || (await this.emptySearchMsg.isVisible().catch(() => false)),
-        { timeout: 15_000 }
-      )
+      .poll(async () => (await results.count()) > 0 || (await this.emptySearchMsg.isVisible()), {
+        timeout: 15_000,
+      })
       .toBe(true);
   }
 
@@ -115,15 +110,15 @@ class ComparatorPage {
       .first();
 
     if (await checkbox.count()) {
-      await checkbox.check({ force: true });
+      await checkbox.check();
     } else if (await resultCard.count()) {
       await resultCard.click();
     }
 
-    if (await this.compareButton.isVisible().catch(() => false)) {
+    if (await this.compareButton.isVisible()) {
       await this.compareButton.click();
     } else {
-      await this.page.keyboard.press('Escape').catch(() => {});
+      await this.page.keyboard.press('Escape');
     }
   }
 
@@ -164,4 +159,4 @@ class ComparatorPage {
   }
 }
 
-module.exports = { ComparatorPage };
+export default ComparatorPage;

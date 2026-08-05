@@ -1,10 +1,10 @@
-const { CookieConsent } = require('./CookieConsent');
+import { CookieConsent } from './CookieConsent.js';
 
 /**
  * Navbar / header (desktop + mobile FastStore).
  * Mobile uses NavBar_SearchMobile with data-testid="search-input".
  */
-class Header {
+export class Header {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -17,28 +17,27 @@ class Header {
     this.logo = page.getByRole('link', { name: 'Logo TCL' }).first();
 
     // Mobile: search-input | Desktop: fs-search-input
-    this.search = page
-      .locator('[data-testid="search-input"], [data-testid="fs-search-input"]')
-      .first();
-    this.searchInput = this.search.locator(
-      '[data-fs-search-input-field-input="true"], [data-testid="fs-input"]'
-    );
+    this.search = page.getByTestId('search-input').or(page.getByTestId('fs-search-input')).first();
+    this.searchInput = this.search.getByRole('searchbox').or(page.getByRole('searchbox')).first();
     this.searchIcon = this.search.getByTestId('fs-icon').first();
     this.searchSubmit = this.search.locator('button').filter({ has: page.getByTestId('fs-icon') });
 
-    this.wishlist = page.locator('a[href*="wishlist"]').first();
-    this.login = page.locator('a[href="/login"]').first();
+    this.wishlist = page.getByRole('link', { name: /favoritos|wishlist/i }).first();
+    this.login = page.getByRole('link', { name: /entrar|login|minha conta/i }).first();
     this.cartToggle = page.getByTestId('cart-toggle');
     this.cartBadge = this.cartToggle.locator('[data-fs-badge-wrapper="true"]');
-    this.mobileMenuButton = page.locator('button:has(img[src*="menu-mobile"])');
-    // FastStore modal shell + HeaderSliderNavBarLinks content
-    this.mobileMenuModal = page.locator('[class*="HeaderSliderNavBarLinks_menuModal"]').first();
+    this.mobileMenuButton = page.getByRole('button', { name: /menu|navegação/i }).first();
     this.mobileMenuShell = page.getByTestId('fs-modal');
+    this.mobileMenuModal = this.mobileMenuShell
+      .getByRole('dialog')
+      .or(this.mobileMenuShell)
+      .first();
 
     this.acceptCookies = this.cookies.acceptAll;
   }
 
   async gotoHome() {
+    await this.cookies.installAutoDismiss();
     await this.page.goto('/', { waitUntil: 'domcontentloaded', timeout: 60_000 });
     await this.dismissCookiesIfPresent();
   }
@@ -65,6 +64,8 @@ class Header {
   }
 
   async openMobileMenu() {
+    await this.dismissCookiesIfPresent();
+    await this.mobileMenuButton.scrollIntoViewIfNeeded();
     await this.mobileMenuButton.click();
   }
 
@@ -73,4 +74,4 @@ class Header {
   }
 }
 
-module.exports = { Header };
+export default Header;

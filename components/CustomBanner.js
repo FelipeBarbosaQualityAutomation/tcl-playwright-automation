@@ -1,7 +1,7 @@
 /**
  * Custom / SingleBanner sections on home (data-fs-custom-banner).
  */
-class CustomBanner {
+export class CustomBanner {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -36,4 +36,4 @@ class CustomBanner {
   }
 }
 
-module.exports = { CustomBanner };
+export default CustomBanner;

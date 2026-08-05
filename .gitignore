@@ -1,5 +1,7 @@
 node_modules/
 .env
+.env.local
+.env.*.local
 
 # Playwright
 test-results/
@@ -7,6 +9,12 @@ playwright-report/
 blob-report/
 .playwright/
 playwright/.cache/
+reports/
+
+# Dados locais ou sensíveis de teste (use factories e variáveis de ambiente)
+fixtures/personalData.json
+fixtures/accessData.json
+fixtures/addressData.json
 
 # Allure
 allure-results/

@@ -2,7 +2,7 @@
  * MosaicCategories — home CATEGORIAS mosaic (mobile CMS).
  * Layout: 4 rows → [TV, Soundbar] | [Ar-condicionado] | [Eletrodomésticos] | [Monitores, Mobile]
  */
-class MosaicCategories {
+export class MosaicCategories {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -50,4 +50,4 @@ class MosaicCategories {
   }
 }
 
-module.exports = { MosaicCategories };
+export default MosaicCategories;

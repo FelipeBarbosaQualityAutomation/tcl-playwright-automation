@@ -4,7 +4,7 @@
  * Ambientes: QA e PROD
  * Container ID: GTM-PXL79KXC | GA4: G-J96B8H8KL3
  */
-(function (window) {
+export function installTclAnalytics(window) {
   'use strict';
 
   const CONFIG = {
@@ -336,4 +336,4 @@
 
   window.TCLAnalytics = TCLAnalytics;
   window.TCLAnalyticsQA = TCLAnalyticsQA;
-})(window);
+}

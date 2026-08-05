@@ -6,7 +6,8 @@
  */
 export default async function globalSetup(config) {
   const baseURL = config.projects?.[0]?.use?.baseURL || process.env.BASE_URL;
-  const envName = (process.env.ENV || 'QA').toUpperCase();
+  const envName = String(config.metadata.environment).toUpperCase();
+  const configuredProjects = config.projects.map(({ name }) => name);
 
   if (!baseURL) {
     throw new Error(
@@ -14,5 +15,7 @@ export default async function globalSetup(config) {
     );
   }
 
-  process.stdout.write(`[global.setup] ENV=${envName} baseURL=${baseURL}\n`);
+  process.stdout.write(
+    `[global.setup] ENV=${envName} projects=${configuredProjects.join(',')} baseURL=${baseURL}\n`
+  );
 }

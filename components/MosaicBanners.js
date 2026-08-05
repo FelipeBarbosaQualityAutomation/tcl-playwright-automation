@@ -1,7 +1,7 @@
 /**
  * MosaicBanners — home mosaic of 4 CustomBanner tiles.
  */
-class MosaicBanners {
+export class MosaicBanners {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -38,4 +38,4 @@ class MosaicBanners {
   }
 }
 
-module.exports = { MosaicBanners };
+export default MosaicBanners;

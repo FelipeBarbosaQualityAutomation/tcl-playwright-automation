@@ -11,14 +11,14 @@ test.describe('Home Page TCL', () => {
   });
 
   test.describe('LGPD e Modais', () => {
-    test('deve tratar cookies e modais promocionais silenciosamente @smoke', async () => {
+    test('deve tratar cookies e modais promocionais silenciosamente @regression', async () => {
       await homePage.handleCookieConsent();
       await expect(homePage.heroSection).toBeVisible();
     });
   });
 
   test.describe('Hero Banner', () => {
-    test('deve exibir contêiner, título, subtítulo e CTA do hero @smoke', async () => {
+    test('deve exibir contêiner, título, subtítulo e CTA do hero @regression', async () => {
       await expect(homePage.heroSection).toBeVisible();
       await expect(homePage.heroTitle.first()).toBeVisible();
       await expect(homePage.heroSubtitle.first()).toBeVisible();
@@ -37,7 +37,7 @@ test.describe('Home Page TCL', () => {
   });
 
   test.describe('Vitrine & Skeletons', () => {
-    test('deve resolver skeletons e exibir cards reais da vitrine @smoke', async () => {
+    test('deve resolver skeletons e exibir cards reais da vitrine @regression', async () => {
       const { cards } = await homePage.waitForShelfReady();
 
       await expect(homePage.productCardSkeletons.first()).toBeHidden();
@@ -59,7 +59,7 @@ test.describe('Home Page TCL', () => {
   });
 
   test.describe('Header & Busca', () => {
-    test('deve submeter busca por palavra-chave válida @smoke', async ({ page }) => {
+    test('deve submeter busca por palavra-chave válida @regression', async ({ page }) => {
       await homePage.searchFor('Smart TV');
 
       await expect(page).toHaveURL(/[?&]q=Smart\+?TV|\/s\?/i);
@@ -74,7 +74,7 @@ test.describe('Home Page TCL', () => {
       );
     });
 
-    test('deve exibir botões institucionais de logo, login e carrinho @smoke', async () => {
+    test('deve exibir botões institucionais de logo, login e carrinho @regression', async () => {
       await expect(homePage.logo).toBeVisible();
       await expect(homePage.loginButton.first()).toBeVisible();
       await expect(homePage.cartButton.first()).toBeVisible();
@@ -88,7 +88,7 @@ test.describe('Home Page TCL', () => {
       await expect(homePage.incentiveTitles).toContainText([/frete/i, /desconto/i, /parcel/i]);
     });
 
-    test('deve exibir newsletter e bloco de rodapé @smoke', async () => {
+    test('deve exibir newsletter e bloco de rodapé @regression', async () => {
       await expect(homePage.newsletterForm).toBeVisible();
       await homePage.footerSection.scrollIntoViewIfNeeded();
       await expect(homePage.footerSection).toBeVisible();
@@ -96,8 +96,7 @@ test.describe('Home Page TCL', () => {
   });
 
   test.describe('Móvel & Responsividade', () => {
-    test('deve executar smoke check em viewport mobile @smoke @mobile', async ({ page }) => {
-      await page.setViewportSize({ width: 375, height: 667 });
+    test('deve executar health check no viewport configurado @regression', async () => {
       await homePage.runProductionSmokeCheck();
     });
   });
