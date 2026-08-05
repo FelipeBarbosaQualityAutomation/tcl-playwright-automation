@@ -23,37 +23,35 @@ export default defineConfig({
     ['json', { outputFile: 'test-results/results.json' }],
   ],
   globalSetup: './global.setup.js',
-  metadata: {
-    environment: envName,
-    baseURL,
-  },
+  metadata: { environment: envName, baseURL },
   use: {
     baseURL,
     testIdAttribute: 'data-testid',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
-    viewport: { width: 1280, height: 720 },
     actionTimeout: 15_000,
     navigationTimeout: 60_000,
   },
   projects: [
     {
       name: 'desktop',
-      use: {
-        ...devices['Desktop Chrome'],
-        viewport: { width: 1280, height: 720 },
-      },
+      testMatch: envName === 'prod' ? /$a/ : undefined,
+      testIgnore: /smoke\/.*\.spec\.js$/,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } },
+    },
+    {
+      name: 'mobile',
+      testMatch: envName === 'prod' ? /$a/ : undefined,
+      testIgnore: /smoke\/.*\.spec\.js$/,
+      use: { ...devices['Pixel 7'] },
     },
     {
       name: 'prod-smoke',
-      testMatch: /smoke\/.*\.spec\.js$/,
+      testMatch: envName === 'prod' ? /smoke\/.*\.spec\.js$/ : /$a/,
       grep: /@smoke\b/,
       grepInvert: /@(auth|account|checkout|order|write)\b/,
-      use: {
-        ...devices['Desktop Chrome'],
-        viewport: { width: 1280, height: 720 },
-      },
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } },
     },
   ],
 });

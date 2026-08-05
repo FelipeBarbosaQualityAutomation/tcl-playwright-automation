@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test';
+
 /**
  * PrivacyTools cookie consent (banner + floating revoke cookie).
  *
@@ -20,26 +22,49 @@ export class CookieConsent {
       name: 'Logotipo do Banner de Gerenciamento de Cookies',
     });
     this.revokeButton = page.locator('.cc-revoke, span.dp-cookie-policy-button-desc').first();
+    this.oneTrustAccept = page
+      .getByRole('button', { name: /aceitar todos os cookies|accept all cookies/i })
+      .or(page.locator('#onetrust-accept-btn-handler'))
+      .first();
+    this.oneTrustReject = page
+      .getByRole('button', { name: /rejeitar todos|reject all/i })
+      .or(page.locator('#onetrust-reject-all-handler'))
+      .first();
+    this.autoDismissInstalled = false;
+  }
+
+  async installAutoDismiss() {
+    if (this.autoDismissInstalled) return;
+
+    await this.page.addLocatorHandler(this.oneTrustAccept, async (acceptButton) => {
+      await acceptButton.click();
+    });
+    this.autoDismissInstalled = true;
   }
 
   async isBannerOpen() {
     if (!(await this.banner.count())) return false;
     const invisible = await this.banner.evaluate((el) => el.classList.contains('cc-invisible'));
     if (invisible) return false;
-    return this.acceptAll.isVisible().catch(() => false);
+    return this.acceptAll.isVisible();
   }
 
   async acceptIfVisible() {
-    if (await this.acceptAll.isVisible().catch(() => false)) {
+    if (!this.autoDismissInstalled && (await this.oneTrustAccept.isVisible())) {
+      await this.oneTrustAccept.click();
+      await expect(this.oneTrustAccept).toBeHidden();
+    }
+
+    if (await this.acceptAll.isVisible()) {
       await this.acceptAll.click();
-      await this.revokeLogo.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => {});
+      await expect(this.acceptAll).toBeHidden();
     }
   }
 
   async denyIfVisible() {
-    if (await this.denyAll.isVisible().catch(() => false)) {
+    if (await this.denyAll.isVisible()) {
       await this.denyAll.click();
-      await this.revokeLogo.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => {});
+      await expect(this.denyAll).toBeHidden();
     }
   }
 

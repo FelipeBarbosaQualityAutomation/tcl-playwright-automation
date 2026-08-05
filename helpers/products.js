@@ -10,7 +10,7 @@
  * @param {string} query
  * @param {number} [count]
  */
-async function fetchSearchProducts(request, baseURL, query, count = 8) {
+export async function fetchSearchProducts(request, baseURL, query, count = 8) {
   const response = await request.get(
     `${baseURL}/api/io/_v/api/intelligent-search/product_search/?query=${encodeURIComponent(query)}&count=${count}`,
     { headers: { accept: 'application/json' } }
@@ -26,7 +26,7 @@ async function fetchSearchProducts(request, baseURL, query, count = 8) {
  * Pick first available SKU from a product search hit.
  * @param {object} product
  */
-function pickAvailableItem(product) {
+export function pickAvailableItem(product) {
   const items = product.items || [];
   for (const item of items) {
     const seller = (item.sellers || []).find(
@@ -49,7 +49,7 @@ function pickAvailableItem(product) {
  * @param {string} baseURL
  * @returns {Promise<{ product01: object, product02: object, outOfStockUrl: string }>}
  */
-async function resolveProducts(request, baseURL) {
+export async function resolveProducts(request, baseURL) {
   const fromEnv = (n) => {
     const url = process.env[`PRODUCT_0${n}_URL`] || process.env[`produto-0${n}-url`];
     const sku = process.env[`PRODUCT_0${n}_SKU`] || process.env[`produto-0${n}-sku`];
@@ -92,9 +92,3 @@ async function resolveProducts(request, baseURL) {
 
   return { product01, product02: product02 || product01, outOfStockUrl };
 }
-
-module.exports = {
-  fetchSearchProducts,
-  pickAvailableItem,
-  resolveProducts,
-};

@@ -1,7 +1,7 @@
 /**
  * Mini cart — CartSidebar (data-testid="fs-cart-sidebar").
  */
-class MiniCart {
+export class MiniCart {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -70,4 +70,4 @@ class MiniCart {
   }
 }
 
-module.exports = { MiniCart };
+export default MiniCart;

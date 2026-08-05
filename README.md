@@ -1,16 +1,16 @@
-# TCL Brasil — Playwright Production Smoke
+# TCL Brasil — Playwright E2E
 
-Projeto 100% Playwright em JavaScript para validar a Home Page da Loja TCL Brasil em produção.
-A suíte atual foi simplificada para um health check não invasivo e resiliente a FastStore/VTEX,
-lazy loading por `react-intersection-observer`, skeleton screens, banners LGPD e modais.
+Suíte Playwright em JavaScript com regressão da Home em QA (desktop e mobile) e um health check
+não invasivo e isolado para produção.
 
 ## Arquitetura
 
 ```text
-.github/workflows/production-smoke.yml  # CI único de Production Health Check - Smoke
+.github/workflows/production-smoke.yml  # health check isolado de produção
+.github/workflows/qa-regression.yml     # quality gates e regressão QA desktop/mobile
 pages/HomePage.js                       # POM resiliente da Home, exportado como TCLHomePage
 tcl_home_page.js                        # entrada canônica do POM para os testes
-tests/home.spec.js                      # suíte Playwright de smoke/regressão da Home
+tests/home.spec.js                      # regressão QA da Home
 playwright.config.js                    # configuração global do Playwright
 ```
 
@@ -41,6 +41,15 @@ Smoke de produção:
 npm run test:smoke
 ```
 
+Regressão completa em QA:
+
+```bash
+ENV=qa npx playwright test --project=desktop --project=mobile
+```
+
+> A proteção no `globalSetup` bloqueia projetos de regressão em produção e impede o
+> `prod-smoke` de rodar contra outro ambiente.
+
 Execução geral Playwright:
 
 ```bash
@@ -59,7 +68,12 @@ Abrir o relatório HTML:
 npm run test:report
 ```
 
-## CI/CD — Production Health Check - Smoke
+## CI/CD
+
+O workflow `QA Regression` valida lint e formatação e, em seguida, executa desktop e mobile em
+jobs independentes em pull requests e sob demanda.
+
+### Production Health Check - Smoke
 
 O workflow `.github/workflows/production-smoke.yml` executa exclusivamente o smoke de produção.
 Ele roda em quatro situações:
