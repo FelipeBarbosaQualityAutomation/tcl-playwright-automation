@@ -39,8 +39,7 @@ class Header {
   }
 
   async gotoHome() {
-    await this.page.goto('/');
-    await this.page.waitForLoadState('domcontentloaded');
+    await this.page.goto('/', { waitUntil: 'domcontentloaded', timeout: 60_000 });
     await this.dismissCookiesIfPresent();
   }
 

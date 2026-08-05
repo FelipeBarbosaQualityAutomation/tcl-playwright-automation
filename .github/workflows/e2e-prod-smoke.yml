@@ -24,10 +24,6 @@ jobs:
       ALLURE: '1'
       ALLURE_RESULTS_DIR: allure-results
       PLAYWRIGHT_PROJECT: production-smoke
-      SLACK_BOT_USER_OAUTH_TOKEN: ${{ secrets.SLACK_BOT_USER_OAUTH_TOKEN }}
-      SLACK_CHANNEL_ID: ${{ vars.SLACK_CHANNEL_ID }}
-      SLACK_SEND_RESULTS: on-failure
-      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
     steps:
       - name: Checkout repository
@@ -36,7 +32,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -71,36 +67,35 @@ jobs:
 
       - name: Upload Playwright HTML report
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: prod-playwright-report
           path: playwright-report/
-          retention-days: 7
+          retention-days: 30
           if-no-files-found: warn
 
       - name: Upload Allure HTML report
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: prod-allure-report
           path: allure-report/
-          retention-days: 7
+          retention-days: 30
           if-no-files-found: warn
 
       - name: Upload failure evidence and machine-readable reports
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: prod-test-evidence
           path: |
             test-results/
             allure-results/
-          retention-days: 7
+          retention-days: 30
           if-no-files-found: warn
-
-      - name: Notify Slack via legacy webhook fallback
-        if: always() && steps.tests.outcome == 'failure' && env.SLACK_BOT_USER_OAUTH_TOKEN == ''
-        run: npm run slack:notify
 
       - name: Fail job when smoke fails
         if: steps.tests.outcome == 'failure'
