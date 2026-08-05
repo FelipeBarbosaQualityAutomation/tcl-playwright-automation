@@ -27,6 +27,9 @@ jobs:
       CI: 'true'
       ENV: prod
       BASE_URL: https://www.lojatcl.com.br
+      ALLURE: '1'
+      ALLURE_RESULTS_DIR: allure-results
+      PLAYWRIGHT_PROJECT: prod-smoke
 
     steps:
       - name: Checkout repository
@@ -45,7 +48,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run production smoke tests
-        run: npx playwright test --grep "@smoke"
+        run: npx playwright test --project=prod-smoke
 
       - name: Upload Playwright report
         if: always()

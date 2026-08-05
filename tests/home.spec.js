@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { TCLHomePage } = require('../tcl_home_page.js');
+const { TCLHomePage } = require('./tcl_home_page.js');
 
 test.describe('Home Page TCL', () => {
   /** @type {TCLHomePage} */
