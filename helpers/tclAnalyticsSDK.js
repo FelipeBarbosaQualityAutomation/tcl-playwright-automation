@@ -13,7 +13,7 @@
     CURRENCY: 'BRL',
     BRAND_DEFAULT: 'TCL',
     DEBUG_MODE: true,
-    VALID_PAYMENT_TYPES: ['pix', 'credit_card', 'boleto']
+    VALID_PAYMENT_TYPES: ['pix', 'credit_card', 'boleto'],
   };
 
   window.dataLayer = window.dataLayer || [];
@@ -57,9 +57,9 @@
         item_brand: item.item_brand || CONFIG.BRAND_DEFAULT,
         ...(item.item_category ? { item_category: item.item_category } : {}),
         ...(item.item_variant ? { item_variant: item.item_variant } : {}),
-        ...(item.index !== undefined ? { index: parseInt(item.index, 10) } : {})
+        ...(item.index !== undefined ? { index: parseInt(item.index, 10) } : {}),
       }));
-    }
+    },
   };
 
   const TCLAnalytics = {
@@ -68,13 +68,13 @@
 
       const payload = {
         event: eventName,
-        ...extraParams
+        ...extraParams,
       };
 
       if (ecommerceData) {
         payload.ecommerce = {
           currency: CONFIG.CURRENCY,
-          ...ecommerceData
+          ...ecommerceData,
         };
       }
 
@@ -85,7 +85,7 @@
     trackPageView: function (pageLocation = window.location.href, pageType = 'home') {
       this.push('page_view', null, {
         page_type: Utils.sanitizeString(pageType),
-        page_location: pageLocation
+        page_location: pageLocation,
       });
     },
 
@@ -93,7 +93,7 @@
       const formattedItems = Utils.formatItems(items);
       this.push('view_item_list', {
         item_list_name: itemListName,
-        items: formattedItems
+        items: formattedItems,
       });
     },
 
@@ -101,7 +101,7 @@
       const formattedItems = Utils.formatItems([item]);
       this.push('select_item', {
         item_list_name: itemListName,
-        items: formattedItems
+        items: formattedItems,
       });
     },
 
@@ -110,7 +110,7 @@
       const value = formattedItems.reduce((acc, curr) => acc + curr.price * curr.quantity, 0);
       this.push('view_item', {
         value: Utils.formatPrice(value),
-        items: formattedItems
+        items: formattedItems,
       });
     },
 
@@ -119,7 +119,7 @@
       const value = formattedItems.reduce((acc, curr) => acc + curr.price * curr.quantity, 0);
       this.push('add_to_cart', {
         value: Utils.formatPrice(value),
-        items: formattedItems
+        items: formattedItems,
       });
     },
 
@@ -128,7 +128,7 @@
       const value = formattedItems.reduce((acc, curr) => acc + curr.price * curr.quantity, 0);
       this.push('remove_from_cart', {
         value: Utils.formatPrice(value),
-        items: formattedItems
+        items: formattedItems,
       });
     },
 
@@ -137,7 +137,7 @@
       const value = formattedItems.reduce((acc, curr) => acc + curr.price * curr.quantity, 0);
       this.push('view_cart', {
         value: Utils.formatPrice(value),
-        items: formattedItems
+        items: formattedItems,
       });
     },
 
@@ -146,7 +146,7 @@
       const value = formattedItems.reduce((acc, curr) => acc + curr.price * curr.quantity, 0);
       const ecommercePayload = {
         value: Utils.formatPrice(value),
-        items: formattedItems
+        items: formattedItems,
       };
       if (coupon) ecommercePayload.coupon = coupon;
 
@@ -158,45 +158,51 @@
       const eventName = `checkout_step_${sanitizedStep}`;
       this.push(eventName, null, {
         step: sanitizedStep,
-        ...extraData
+        ...extraData,
       });
     },
 
     trackAddShippingInfo: function (items, shippingTier = '', value = 0) {
       const formattedItems = Utils.formatItems(items);
-      const calcValue = value > 0 
-        ? value 
-        : formattedItems.reduce((acc, curr) => acc + curr.price * curr.quantity, 0);
+      const calcValue =
+        value > 0
+          ? value
+          : formattedItems.reduce((acc, curr) => acc + curr.price * curr.quantity, 0);
 
       this.push('add_shipping_info', {
         value: Utils.formatPrice(calcValue),
         shipping_tier: shippingTier,
-        items: formattedItems
+        items: formattedItems,
       });
     },
 
     trackAddPaymentInfo: function (items, paymentType = 'credit_card', value = 0) {
       const formattedItems = Utils.formatItems(items);
-      const calcValue = value > 0 
-        ? value 
-        : formattedItems.reduce((acc, curr) => acc + curr.price * curr.quantity, 0);
+      const calcValue =
+        value > 0
+          ? value
+          : formattedItems.reduce((acc, curr) => acc + curr.price * curr.quantity, 0);
 
       this.push('add_payment_info', {
         value: Utils.formatPrice(calcValue),
         payment_type: paymentType,
-        items: formattedItems
+        items: formattedItems,
       });
     },
 
     trackPurchase: function (transactionId, items, value, shipping = 0, tax = 0, coupon = '') {
       if (!transactionId) {
-        console.error('[TCL Analytics] Falha: transaction_id é obrigatório para o evento purchase.');
+        console.error(
+          '[TCL Analytics] Falha: transaction_id é obrigatório para o evento purchase.'
+        );
         return;
       }
 
       const lockKey = `tcl_purchase_fired_${transactionId}`;
       if (window.sessionStorage && window.sessionStorage.getItem(lockKey)) {
-        Utils.log(`[Duplicidade Evitada] Purchase com ID ${transactionId} já foi enviado nesta sessão.`);
+        Utils.log(
+          `[Duplicidade Evitada] Purchase com ID ${transactionId} já foi enviado nesta sessão.`
+        );
         return;
       }
 
@@ -206,7 +212,7 @@
         value: Utils.formatPrice(value),
         shipping: Utils.formatPrice(shipping),
         tax: Utils.formatPrice(tax),
-        items: formattedItems
+        items: formattedItems,
       };
       if (coupon) ecommercePayload.coupon = coupon;
 
@@ -222,14 +228,14 @@
         promotion_id: promoId,
         promotion_name: promoName,
         creative_name: creativeName,
-        creative_slot: creativeSlot
+        creative_slot: creativeSlot,
       });
     },
 
     trackMenuClick: function (action, label = '') {
       this.push('menu_click', null, {
         action: Utils.sanitizeString(action),
-        label: label
+        label: label,
       });
     },
 
@@ -241,9 +247,9 @@
     trackPage404: function (pageLocation = window.location.href) {
       this.push('page_view', null, {
         page_type: '404',
-        page_location: pageLocation
+        page_location: pageLocation,
       });
-    }
+    },
   };
 
   const TCLAnalyticsQA = {
@@ -264,7 +270,9 @@
           const eventName = item.event;
 
           if (item.ecommerce && !previousWasNullEcommerce) {
-            issues.push(`Item [${index}] (${eventName}): Disparado sem push prévio de { ecommerce: null }.`);
+            issues.push(
+              `Item [${index}] (${eventName}): Disparado sem push prévio de { ecommerce: null }.`
+            );
           }
 
           previousWasNullEcommerce = false;
@@ -287,13 +295,21 @@
 
           if (eventName === 'add_payment_info') {
             const validPaymentTypes = CONFIG.VALID_PAYMENT_TYPES;
-            if (!item.ecommerce?.payment_type || !validPaymentTypes.includes(item.ecommerce.payment_type)) {
-              issues.push(`payment_type inválido: "${item.ecommerce?.payment_type}". Esperado: pix, credit_card ou boleto.`);
+            if (
+              !item.ecommerce?.payment_type ||
+              !validPaymentTypes.includes(item.ecommerce.payment_type)
+            ) {
+              issues.push(
+                `payment_type inválido: "${item.ecommerce?.payment_type}". Esperado: pix, credit_card ou boleto.`
+              );
             }
           }
 
           if (eventName === 'purchase') {
-            if (!item.ecommerce?.transaction_id || String(item.ecommerce.transaction_id).trim() === '') {
+            if (
+              !item.ecommerce?.transaction_id ||
+              String(item.ecommerce.transaction_id).trim() === ''
+            ) {
               issues.push('Evento purchase sem transaction_id válido.');
             }
           }
@@ -301,18 +317,23 @@
       });
 
       if (issues.length === 0) {
-        console.log('%c[TCL Analytics QA] ✅ NENHUM ERRO ENCONTRADO NO DATALAYER!', 'color: #00b300; font-weight: bold;');
+        console.log(
+          '%c[TCL Analytics QA] ✅ NENHUM ERRO ENCONTRADO NO DATALAYER!',
+          'color: #00b300; font-weight: bold;'
+        );
         return { success: true, issues: [] };
       } else {
-        console.group('%c[TCL Analytics QA] ⚠️ INCONSISTÊNCIAS DETECTADAS:', 'color: #ff0000; font-weight: bold;');
+        console.group(
+          '%c[TCL Analytics QA] ⚠️ INCONSISTÊNCIAS DETECTADAS:',
+          'color: #ff0000; font-weight: bold;'
+        );
         issues.forEach((err) => console.error(`- ${err}`));
         console.groupEnd();
         return { success: false, issues: issues };
       }
-    }
+    },
   };
 
   window.TCLAnalytics = TCLAnalytics;
   window.TCLAnalyticsQA = TCLAnalyticsQA;
-
 })(window);

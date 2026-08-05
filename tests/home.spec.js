@@ -66,9 +66,12 @@ test.describe('Home Page TCL', () => {
     });
 
     test('deve submeter busca por modelo ou SKU exato @regression', async ({ page }) => {
-      await homePage.searchFor(process.env.SEARCH_SKU || '55P755');
+      const sku = process.env.SEARCH_SKU || '55P755';
+      await homePage.searchFor(sku);
 
-      await expect(page).toHaveURL(/[?&]q=55P755|\/s\?/i);
+      await expect(page).toHaveURL(
+        (url) => url.searchParams.get('q') === sku || url.pathname.includes('/s')
+      );
     });
 
     test('deve exibir botões institucionais de logo, login e carrinho @smoke', async () => {

@@ -1,6 +1,6 @@
 /**
  * Credentials for auth / my-account flows (optional).
- * Set USER_EMAIL / USER_PASSWORD (or Cypress-compatible aliases).
+ * Set USER_EMAIL / USER_PASSWORD.
  */
 function getCredentials() {
   const email = process.env.USER_EMAIL || process.env.USER_EMAIL_CORRECT || '';

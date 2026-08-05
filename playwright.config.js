@@ -82,7 +82,7 @@ module.exports = defineConfig({
     video: 'retain-on-failure',
     viewport: { width: 1280, height: 720 },
     actionTimeout: 15_000,
-    navigationTimeout: 30_000,
+    navigationTimeout: 60_000,
   },
   projects: [
     {

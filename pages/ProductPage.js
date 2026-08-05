@@ -32,9 +32,11 @@ class ProductPage {
       .locator('input#fs-shipping-simulation-input-field')
       .or(page.getByPlaceholder(/00000-000|digite.*cep/i))
       .or(page.locator('input[name="postalCode"]'));
-      
+
     this.shippingButton = page.getByRole('button', { name: /calcular|ok|buscar/i });
-    this.shippingResult = page.locator('[data-fs-shipping-table], .shipping-result, [class*="frete"]');
+    this.shippingResult = page.locator(
+      '[data-fs-shipping-table], .shipping-result, [class*="frete"]'
+    );
     this.unknownCepLink = page.getByRole('link', { name: /não sei meu cep/i });
 
     // --- 4. BARRA FIXA DE COMPRA (STICKY BAR) ---
@@ -55,9 +57,11 @@ class ProductPage {
       .locator('.product-details-payment-options-button')
       .or(page.getByText(/mais opç[õo]es de pagamento|opç[õo]es de pagamento/i))
       .or(page.getByRole('button', { name: /pagamento/i }));
-      
+
     this.paymentModal = page.locator('[role="dialog"]').filter({ hasText: /pagamento/i });
-    this.paymentModalClose = this.paymentModal.locator('button[aria-label*="fechar" i], button[aria-label*="close" i]').first();
+    this.paymentModalClose = this.paymentModal
+      .locator('button[aria-label*="fechar" i], button[aria-label*="close" i]')
+      .first();
     this.creditCardTab = page.getByRole('tab', { name: /cart[aã]o/i });
     this.pixTab = page.getByRole('tab', { name: /pix/i });
 
