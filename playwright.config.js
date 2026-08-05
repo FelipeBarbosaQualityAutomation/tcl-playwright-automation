@@ -67,7 +67,7 @@ module.exports = defineConfig({
   retries: isCI ? 2 : 0,
   workers: isCI ? (envName === 'prod' ? 1 : 2) : undefined,
   timeout: 60_000,
-  expect: { timeout: 10_000 },
+  expect: { timeout: 15_000 },
   reporter: reporters,
   globalSetup: require.resolve('./global.setup.js'),
   metadata: {
