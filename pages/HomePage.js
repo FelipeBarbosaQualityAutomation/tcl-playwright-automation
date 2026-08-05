@@ -37,12 +37,15 @@ export class HomePage {
     this.newsletterForm = page.getByRole('form', { name: /newsletter/i });
     this.footerSection = page.getByRole('contentinfo');
 
-    this.closePromotionButton = page.getByRole('button', {
-      name: /fechar (?:modal|promoção)|close/i,
-    });
+    this.closePromotionButton = page
+      .getByRole('button', {
+        name: /fechar(?: modal| promoção)?|close/i,
+      })
+      .first();
   }
 
   async navigate({ timeout = 60_000 } = {}) {
+    await this.cookies.installAutoDismiss();
     await this.page.goto('/', { waitUntil: 'domcontentloaded', timeout });
     await expect(this.page).toHaveTitle(/TCL/i);
     await this.dismissOptionalOverlays();
@@ -99,6 +102,7 @@ export class HomePage {
   }
 
   async clickProductCardByIndex(index = 0) {
+    await this.dismissOptionalOverlays();
     const { cards } = await this.waitForShelfReady();
     const productLink = cards.nth(index).getByRole('link').first();
     await expect(productLink).toBeVisible();
@@ -106,6 +110,7 @@ export class HomePage {
   }
 
   async searchFor(keyword) {
+    await this.dismissOptionalOverlays();
     await expect(this.searchInput).toBeEditable();
     await this.searchInput.fill(keyword);
     await this.searchInput.press('Enter');

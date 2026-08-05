@@ -22,6 +22,24 @@ export class CookieConsent {
       name: 'Logotipo do Banner de Gerenciamento de Cookies',
     });
     this.revokeButton = page.locator('.cc-revoke, span.dp-cookie-policy-button-desc').first();
+    this.oneTrustAccept = page
+      .getByRole('button', { name: /aceitar todos os cookies|accept all cookies/i })
+      .or(page.locator('#onetrust-accept-btn-handler'))
+      .first();
+    this.oneTrustReject = page
+      .getByRole('button', { name: /rejeitar todos|reject all/i })
+      .or(page.locator('#onetrust-reject-all-handler'))
+      .first();
+    this.autoDismissInstalled = false;
+  }
+
+  async installAutoDismiss() {
+    if (this.autoDismissInstalled) return;
+
+    await this.page.addLocatorHandler(this.oneTrustAccept, async (acceptButton) => {
+      await acceptButton.click();
+    });
+    this.autoDismissInstalled = true;
   }
 
   async isBannerOpen() {
@@ -32,6 +50,11 @@ export class CookieConsent {
   }
 
   async acceptIfVisible() {
+    if (!this.autoDismissInstalled && (await this.oneTrustAccept.isVisible())) {
+      await this.oneTrustAccept.click();
+      await expect(this.oneTrustAccept).toBeHidden();
+    }
+
     if (await this.acceptAll.isVisible()) {
       await this.acceptAll.click();
       await expect(this.acceptAll).toBeHidden();

@@ -73,6 +73,7 @@ export class ProductPage {
   // --- MÉTODOS DE AÇÃO & NAVEGAÇÃO ---
 
   async goto(path) {
+    await this.cookies.installAutoDismiss();
     await this.page.goto(path, { waitUntil: 'domcontentloaded' });
     await this.cookies.acceptIfVisible();
   }
@@ -89,6 +90,7 @@ export class ProductPage {
   }
 
   async selectSku(option) {
+    await this.cookies.acceptIfVisible();
     const skuOption = this.page.getByRole('button', { name: new RegExp(option, 'i') });
     await skuOption.scrollIntoViewIfNeeded();
     await skuOption.click();
@@ -98,6 +100,7 @@ export class ProductPage {
    * Adiciona o produto com validação de hidratação prévia
    */
   async addToCart() {
+    await this.cookies.acceptIfVisible();
     await this.buyButton.scrollIntoViewIfNeeded();
     // Validação de Hidratação: Garante que o botão está interativo (JS carregado)
     await expect(this.buyButton).toBeEnabled({ timeout: 10_000 });
