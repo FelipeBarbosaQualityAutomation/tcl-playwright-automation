@@ -7,7 +7,7 @@
   },
   "scripts": {
     "test": "npx playwright test",
-    "test:smoke": "ENV=prod npx playwright test --grep \"@smoke\"",
+    "test:smoke": "ENV=prod npx playwright test --project=prod-smoke",
     "test:headed": "npx playwright test --headed",
     "test:report": "npx playwright show-report",
     "lint": "eslint . --ext .js,.cjs",

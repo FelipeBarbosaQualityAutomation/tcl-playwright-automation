@@ -45,5 +45,15 @@ export default defineConfig({
         viewport: { width: 1280, height: 720 },
       },
     },
+    {
+      name: 'prod-smoke',
+      testMatch: /smoke\/.*\.spec\.js$/,
+      grep: /@smoke\b/,
+      grepInvert: /@(auth|account|checkout|order|write)\b/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 720 },
+      },
+    },
   ],
 });
