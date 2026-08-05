@@ -1,3 +1,1 @@
-const { TCLHomePage } = require('./pages/HomePage');
-
-module.exports = { TCLHomePage };
+export { TCLHomePage, default } from './pages/HomePage.js';

@@ -27,8 +27,6 @@ jobs:
       CI: 'true'
       ENV: prod
       BASE_URL: https://www.lojatcl.com.br
-      ALLURE: '1'
-      ALLURE_RESULTS_DIR: allure-results
       PLAYWRIGHT_PROJECT: prod-smoke
 
     steps:

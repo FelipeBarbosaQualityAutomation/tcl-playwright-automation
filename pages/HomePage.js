@@ -1,11 +1,11 @@
-const { expect } = require('@playwright/test');
-const { CookieConsent } = require('../components/CookieConsent');
+import { expect } from '@playwright/test';
+import { CookieConsent } from '../components/CookieConsent.js';
 
 /**
  * Page Object Model de alta estabilidade para a Home Page da Loja TCL Brasil (FastStore / VTEX),
  * otimizado para pipelines de CI/CD em produção no GitHub Actions.
  */
-class HomePage {
+export class TCLHomePage {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -41,7 +41,7 @@ class HomePage {
     this.loginButton = page.locator('[data-fs-login-button="true"], header a[href*="login"]');
 
     // --- Hero Banner Principal ---
-    this.heroSection = page.locator('[data-fs-hero="true"], main').first();
+    this.heroSection = page.getByRole('link', { name: /compre agora/i }).first();
     this.heroTitle = page.locator('[data-fs-hero-title="true"]');
     this.heroSubtitle = page.locator('[data-fs-hero-subtitle="true"]');
     this.heroCTA = page.locator('[data-fs-hero="true"] [data-testid="fs-link-button"]');
@@ -229,4 +229,5 @@ class HomePage {
   }
 }
 
-module.exports = { HomePage, TCLHomePage: HomePage, default: HomePage };
+export { TCLHomePage as HomePage };
+export default TCLHomePage;
