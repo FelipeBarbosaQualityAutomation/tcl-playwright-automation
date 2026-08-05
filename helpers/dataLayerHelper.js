@@ -21,10 +21,7 @@ class DataLayerHelper {
   async waitForEvent(eventName, timeout = 5000) {
     await this.page.waitForFunction(
       (expectedEvent) => {
-        return (
-          window.dataLayer &&
-          window.dataLayer.some((item) => item.event === expectedEvent)
-        );
+        return window.dataLayer && window.dataLayer.some((item) => item.event === expectedEvent);
       },
       eventName,
       { timeout }
