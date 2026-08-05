@@ -41,7 +41,7 @@ export class TCLHomePage {
     this.loginButton = page.locator('[data-fs-login-button="true"], header a[href*="login"]');
 
     // --- Hero Banner Principal ---
-    this.heroSection = page.locator('[data-fs-hero="true"], main').first();
+    this.heroSection = page.getByRole('link', { name: /compre agora/i }).first();
     this.heroTitle = page.locator('[data-fs-hero-title="true"]');
     this.heroSubtitle = page.locator('[data-fs-hero-subtitle="true"]');
     this.heroCTA = page.locator('[data-fs-hero="true"] [data-testid="fs-link-button"]');
