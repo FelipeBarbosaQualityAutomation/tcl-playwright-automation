@@ -1,7 +1,7 @@
 /**
  * FastStore Newsletter section (section-newsletter).
  */
-class Newsletter {
+export class Newsletter {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -50,4 +50,4 @@ class Newsletter {
   }
 }
 
-module.exports = { Newsletter };
+export default Newsletter;

@@ -77,8 +77,8 @@ export class CartPage {
     await expect
       .poll(
         async () => {
-          if (await this.placeOrderButton.isVisible().catch(() => false)) return 'cart';
-          if (await this.emptyCartTitle.isVisible().catch(() => false)) return 'empty';
+          if (await this.placeOrderButton.isVisible()) return 'cart';
+          if (await this.emptyCartTitle.isVisible()) return 'empty';
           if ((await this.cartRows.count()) > 0) return 'rows';
           return '';
         },
@@ -232,7 +232,7 @@ export class CartPage {
    * @param {string} zipCode
    */
   async typeZipCode(zipCode) {
-    if (await this.shippingOpen.isVisible().catch(() => false)) {
+    if (await this.shippingOpen.isVisible()) {
       await this.shippingOpen.click();
     }
     await expect(this.zipInput).toBeVisible({ timeout: 15_000 });
@@ -241,16 +241,8 @@ export class CartPage {
   }
 
   async clickCalculateShipping() {
-    // VTEX may auto-calc on blur; the submit button can detach mid-click.
-    const btn = this.shippingCalculate;
-    if (await btn.isVisible().catch(() => false)) {
-      await btn.click({ timeout: 5_000 }).catch(async () => {
-        await this.zipInput.press('Enter').catch(() => {});
-      });
-    } else {
-      await this.zipInput.blur().catch(() => {});
-      await this.zipInput.press('Enter').catch(() => {});
-    }
+    await expect(this.zipInput).toBeEditable();
+    await this.zipInput.press('Enter');
   }
 
   async expectShippingAvailable() {
@@ -264,7 +256,7 @@ export class CartPage {
   }
 
   async openCouponField() {
-    if (await this.couponLink.isVisible().catch(() => false)) {
+    if (await this.couponLink.isVisible()) {
       await this.couponLink.click();
     }
     await expect(this.couponInput).toBeVisible({ timeout: 15_000 });
@@ -297,7 +289,7 @@ export class CartPage {
   }
 
   async clickBackToCart() {
-    if (await this.backToCart.isVisible().catch(() => false)) {
+    if (await this.backToCart.isVisible()) {
       await this.backToCart.click();
     } else {
       await this.page.goto('/checkout#/cart');
@@ -307,7 +299,7 @@ export class CartPage {
 
   async clickBackButton() {
     const more = this.chooseMoreProducts;
-    if (await more.isVisible().catch(() => false)) {
+    if (await more.isVisible()) {
       await more.click();
     } else {
       await this.page.goto('/');

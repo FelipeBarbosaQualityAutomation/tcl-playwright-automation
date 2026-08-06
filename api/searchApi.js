@@ -9,14 +9,10 @@
  * @param {string} query
  * @param {number} [count]
  */
-async function searchProducts(request, baseURL, query, count = 5) {
+export async function searchProducts(request, baseURL, query, count = 5) {
   const response = await request.get(
     `${baseURL}/api/io/_v/api/intelligent-search/product_search/?query=${encodeURIComponent(query)}&count=${count}`,
     { headers: { accept: 'application/json' } }
   );
   return response;
 }
-
-module.exports = {
-  searchProducts,
-};

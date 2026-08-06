@@ -1,7 +1,7 @@
 /**
  * IconsGrid — "Conheça as Tecnologias" home section.
  */
-class IconsGrid {
+export class IconsGrid {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -23,9 +23,9 @@ class IconsGrid {
   async scrollIntoView() {
     for (let y = 0; y < 10000; y += 700) {
       await this.page.evaluate((yy) => window.scrollTo(0, yy), y);
-      if (await this.title.isVisible().catch(() => false)) break;
+      if (await this.title.isVisible()) break;
     }
-    if (await this.title.isVisible().catch(() => false)) {
+    if (await this.title.isVisible()) {
       await this.title.scrollIntoViewIfNeeded();
     }
   }
@@ -37,4 +37,4 @@ class IconsGrid {
   }
 }
 
-module.exports = { IconsGrid };
+export default IconsGrid;

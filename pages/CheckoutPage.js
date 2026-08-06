@@ -1,10 +1,10 @@
-const { expect } = require('@playwright/test');
+import { expect } from '@playwright/test';
 
 /**
  * VTEX Checkout orderform (profile → shipping → payment).
  * Stops at Pix selection — does not confirm purchase.
  */
-class CheckoutPage {
+export class CheckoutPage {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -109,10 +109,9 @@ class CheckoutPage {
    */
   async setNewsletter(state = 'check') {
     if (!(await this.newsletter.count())) return;
-    const checked = await this.newsletter.isChecked().catch(() => false);
-    if (state === 'check' && !checked) await this.newsletter.check({ force: true }).catch(() => {});
-    if (state === 'uncheck' && checked)
-      await this.newsletter.uncheck({ force: true }).catch(() => {});
+    const checked = await this.newsletter.isChecked();
+    if (state === 'check' && !checked) await this.newsletter.check();
+    if (state === 'uncheck' && checked) await this.newsletter.uncheck();
   }
 
   async clickGoToShipping() {
@@ -143,15 +142,12 @@ class CheckoutPage {
       .locator('visible=true')
       .first();
     await expect
-      .poll(
-        async () =>
-          (await option.isVisible().catch(() => false)) ||
-          (await this.goToPayment.isEnabled().catch(() => false)),
-        { timeout: 20_000 }
-      )
+      .poll(async () => (await option.isVisible()) || (await this.goToPayment.isEnabled()), {
+        timeout: 20_000,
+      })
       .toBe(true);
-    if (await option.isVisible().catch(() => false)) {
-      await option.click().catch(() => {});
+    if (await option.isVisible()) {
+      await option.click();
     }
   }
 
@@ -202,4 +198,4 @@ class CheckoutPage {
   }
 }
 
-module.exports = { CheckoutPage };
+export default CheckoutPage;

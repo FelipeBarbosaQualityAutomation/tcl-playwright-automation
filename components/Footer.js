@@ -4,7 +4,7 @@
  *
  * Accordion labels differ by environment (Prod vs QA CMS).
  */
-class Footer {
+export class Footer {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -77,9 +77,7 @@ class Footer {
   async isAccordionOpen(name) {
     const btn = this.accordion(name);
     const opened = await btn.evaluate((el) => /accordion-btn-opened/i.test(el.className));
-    const panelVisible = await this.accordionPanel(name)
-      .isVisible()
-      .catch(() => false);
+    const panelVisible = await this.accordionPanel(name).isVisible();
     return opened && panelVisible;
   }
 
@@ -105,4 +103,4 @@ class Footer {
   }
 }
 
-module.exports = { Footer };
+export default Footer;

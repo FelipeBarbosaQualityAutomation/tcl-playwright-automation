@@ -42,7 +42,7 @@ export class MiniCart {
   }
 
   async isOpen() {
-    return this.root.isVisible().catch(() => false);
+    return this.root.isVisible();
   }
 
   async close() {

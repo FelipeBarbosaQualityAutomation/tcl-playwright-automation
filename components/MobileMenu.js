@@ -1,26 +1,21 @@
 /**
  * Mobile hamburger menu — HeaderSliderNavBarLinks modal.
  */
-class MobileMenu {
+export class MobileMenu {
   /**
    * @param {import('@playwright/test').Page} page
    */
   constructor(page) {
     this.page = page;
-    this.modal = page.locator('[class*="HeaderSliderNavBarLinks_menuModal"]').first();
-    this.headerLogo = this.modal.locator('[class*="modalHeaderLogo"]');
-    this.logoImage = this.headerLogo.locator('img[src*="mobile-tcl-logo"]');
-    this.closeButton = this.modal.locator('[class*="closeButton"]');
-    this.loginBanner = this.modal.locator('[class*="BtnLogin_BtnLoginContainer"]');
-    this.loginLink = this.modal.locator('a[href="/login"]').filter({
-      hasText: /Entre ou Cadastre-se/i,
-    });
-    this.loginText = this.modal.locator('[class*="BtnLogin_BtnLoginText"]');
-    this.lancamentos = this.modal.locator('a[class*="EmphasisPrincipalLink"][href="/lancamentos"]');
-    this.categoryButtons = this.modal.locator('button[class*="PrincipalLink"]');
-    this.supportLink = this.modal.locator('a[class*="supportLink"][href="/suporte-ao-cliente"]');
-    this.backButton = this.modal.locator('button[class*="backButton"]');
-    this.seeAllLink = this.modal.locator('a[class*="SeeAllLink"]');
+    this.modal = page.getByTestId('fs-modal').getByRole('dialog').or(page.getByTestId('fs-modal'));
+    this.logoImage = this.modal.getByRole('img', { name: /logo tcl|tcl/i }).first();
+    this.closeButton = this.modal.getByRole('button', { name: /fechar|close/i }).first();
+    this.loginLink = this.modal.getByRole('link', { name: /entre|cadastre-se|login/i }).first();
+    this.lancamentos = this.modal.getByRole('link', { name: /lançamentos/i }).first();
+    this.categoryButtons = this.modal.getByRole('button');
+    this.supportLink = this.modal.getByRole('link', { name: /suporte|atendimento/i }).first();
+    this.backButton = this.modal.getByRole('button', { name: /voltar/i }).first();
+    this.seeAllLink = this.modal.getByRole('link', { name: /ver tudo/i }).first();
   }
 
   categoryButton(name) {
@@ -52,4 +47,4 @@ class MobileMenu {
   }
 }
 
-module.exports = { MobileMenu };
+export default MobileMenu;

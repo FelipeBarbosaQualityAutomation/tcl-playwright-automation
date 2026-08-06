@@ -1,11 +1,11 @@
-const { expect } = require('@playwright/test');
-const { CookieConsent } = require('../components/CookieConsent');
-const { Header } = require('../components/Header');
+import { expect } from '@playwright/test';
+import { CookieConsent } from '../components/CookieConsent.js';
+import { Header } from '../components/Header.js';
 
 /**
  * VTEX ID login (FastStore /login → /api/io/login).
  */
-class LoginPage {
+export class LoginPage {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -97,4 +97,4 @@ class LoginPage {
   }
 }
 
-module.exports = { LoginPage };
+export default LoginPage;

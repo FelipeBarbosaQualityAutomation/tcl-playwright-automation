@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import { CookieConsent } from '../components/CookieConsent.js';
 import { MiniCart } from '../components/MiniCart.js';
+import { withDismissedOverlays } from '../helpers/uiResilience.js';
 
 /**
  * Page Object para a Página de Detalhes do Produto (PDP)
@@ -100,12 +101,15 @@ export class ProductPage {
    * Adiciona o produto com validação de hidratação prévia
    */
   async addToCart() {
-    await this.cookies.acceptIfVisible();
-    await this.buyButton.scrollIntoViewIfNeeded();
-    // Validação de Hidratação: Garante que o botão está interativo (JS carregado)
-    await expect(this.buyButton).toBeEnabled({ timeout: 10_000 });
-    await this.buyButton.click();
-    await this.cart.expectVisible();
+    await withDismissedOverlays(
+      () => this.cookies.acceptIfVisible(),
+      async () => {
+        await this.buyButton.scrollIntoViewIfNeeded();
+        await expect(this.buyButton).toBeEnabled({ timeout: 10_000 });
+        await this.buyButton.click();
+        await this.cart.expectVisible();
+      }
+    );
   }
 
   /**

@@ -6,7 +6,7 @@
  * - arrows: [data-fs-carousel-control="left|right"] (hidden on narrow mobile)
  * - bullets: [data-testid="fs-carousel-bullets"] / bullet buttons
  */
-class ProductShelf {
+export class ProductShelf {
   /**
    * @param {import('@playwright/test').Page} page
    * @param {string} [shelfId]
@@ -62,7 +62,7 @@ class ProductShelf {
   }
 
   async goToBullet(index) {
-    await this.bullets.nth(index).click({ force: true });
+    await this.bullets.nth(index).click();
   }
 
   async goNext() {
@@ -81,7 +81,7 @@ class ProductShelf {
   }
 }
 
-class ProductCard {
+export class ProductCard {
   /**
    * @param {import('@playwright/test').Locator} root
    */
@@ -113,4 +113,4 @@ class ProductCard {
   }
 }
 
-module.exports = { ProductShelf, ProductCard };
+export default ProductShelf;

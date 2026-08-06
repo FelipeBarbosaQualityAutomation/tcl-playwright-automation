@@ -3,7 +3,7 @@
  * - Toggle: iframe[src*="button-toggle-chat"]
  * - Panel:  #iframe_chat (user-identification)
  */
-class MilvusChat {
+export class MilvusChat {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -22,12 +22,12 @@ class MilvusChat {
   }
 
   async isToggleVisible() {
-    return this.toggleIframe.isVisible().catch(() => false);
+    return this.toggleIframe.isVisible();
   }
 
   async isPanelOpen() {
     if ((await this.panelIframe.count()) === 0) return false;
-    return this.panelIframe.isVisible().catch(() => false);
+    return this.panelIframe.isVisible();
   }
 
   async open() {
@@ -43,4 +43,4 @@ class MilvusChat {
   }
 }
 
-module.exports = { MilvusChat };
+export default MilvusChat;

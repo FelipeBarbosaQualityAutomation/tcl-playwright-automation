@@ -1,5 +1,12 @@
 import { expect } from '@playwright/test';
 import { CookieConsent } from '../components/CookieConsent.js';
+import { Header } from '../components/Header.js';
+import { MobileMenu } from '../components/MobileMenu.js';
+import {
+  revealLazyContent,
+  waitForHydratedContent,
+  withDismissedOverlays,
+} from '../helpers/uiResilience.js';
 
 /** Page Object da Home. Locators descrevem contratos; métodos executam ações observáveis. */
 export class HomePage {
@@ -7,6 +14,8 @@ export class HomePage {
   constructor(page) {
     this.page = page;
     this.cookies = new CookieConsent(page);
+    this.header = new Header(page);
+    this.mobileMenu = new MobileMenu(page);
 
     this.logo = page.getByRole('link', { name: /logo tcl|tcl/i }).first();
     this.logoImage = page.getByRole('img', { name: /logo tcl|tcl/i }).first();
@@ -78,8 +87,7 @@ export class HomePage {
 
   async scrollToProductShelf(index = 0) {
     const shelf = this.shelf(index);
-    await shelf.scrollIntoViewIfNeeded();
-    await expect(shelf).toBeVisible();
+    await revealLazyContent(this.page, shelf);
     return shelf;
   }
 
@@ -88,10 +96,7 @@ export class HomePage {
     const skeletons = shelf.getByTestId('fs-product-card-skeleton');
     const cards = shelf.getByTestId('fs-product-card');
 
-    if (await skeletons.first().isVisible()) {
-      await expect(skeletons.first()).toBeHidden();
-    }
-    await expect(cards.first()).toBeVisible();
+    await waitForHydratedContent(skeletons, cards);
 
     return { shelf, cards };
   }
@@ -102,18 +107,36 @@ export class HomePage {
   }
 
   async clickProductCardByIndex(index = 0) {
-    await this.dismissOptionalOverlays();
-    const { cards } = await this.waitForShelfReady();
-    const productLink = cards.nth(index).getByRole('link').first();
-    await expect(productLink).toBeVisible();
-    await productLink.click();
+    await withDismissedOverlays(
+      () => this.dismissOptionalOverlays(),
+      async () => {
+        const { cards } = await this.waitForShelfReady();
+        const productLink = cards.nth(index).getByRole('link').first();
+        await expect(productLink).toBeVisible();
+        await productLink.click();
+      }
+    );
   }
 
   async searchFor(keyword) {
-    await this.dismissOptionalOverlays();
-    await expect(this.searchInput).toBeEditable();
-    await this.searchInput.fill(keyword);
-    await this.searchInput.press('Enter');
+    await withDismissedOverlays(
+      () => this.dismissOptionalOverlays(),
+      async () => {
+        await expect(this.searchInput).toBeEditable();
+        await this.searchInput.fill(keyword);
+        await this.searchInput.press('Enter');
+      }
+    );
+  }
+
+  async openMobileNavigation() {
+    await withDismissedOverlays(
+      () => this.dismissOptionalOverlays(),
+      async () => {
+        await this.header.openMobileMenu();
+        await expect(this.mobileMenu.modal).toBeVisible();
+      }
+    );
   }
 
   async search(term) {

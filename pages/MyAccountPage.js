@@ -1,10 +1,10 @@
-const { expect } = require('@playwright/test');
-const { CookieConsent } = require('../components/CookieConsent');
+import { expect } from '@playwright/test';
+import { CookieConsent } from '../components/CookieConsent.js';
 
 /**
  * My Account (VTEX account pages).
  */
-class MyAccountPage {
+export class MyAccountPage {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -71,9 +71,14 @@ class MyAccountPage {
     await this.documentInput.fill(document.replace(/\D/g, ''));
     await this.phoneInput.fill(phone.replace(/\D/g, ''));
     if (gender && (await this.genderSelect.count())) {
-      await this.genderSelect.selectOption({ label: gender }).catch(async () => {
-        await this.genderSelect.selectOption({ value: gender });
-      });
+      const options = await this.genderSelect
+        .locator('option')
+        .evaluateAll((items) =>
+          items.map((option) => ({ label: option.textContent?.trim(), value: option.value }))
+        );
+      const match = options.find((option) => option.label === gender || option.value === gender);
+      if (!match) throw new Error(`Opção de gênero não encontrada: ${gender}`);
+      await this.genderSelect.selectOption(match.value);
     }
     if (birthDate && (await this.birthDateInput.count())) {
       await this.birthDateInput.fill(birthDate);
@@ -145,10 +150,10 @@ class MyAccountPage {
 
   async logout() {
     await this.exitButton.click();
-    if (await this.confirmExit.isVisible().catch(() => false)) {
+    if (await this.confirmExit.isVisible()) {
       await this.confirmExit.click();
     }
   }
 }
 
-module.exports = { MyAccountPage };
+export default MyAccountPage;

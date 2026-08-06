@@ -1,7 +1,7 @@
 /**
  * BenefitiesTarget — home incentives strip (Descontos, Entrega, Parcelamento, Pix).
  */
-class BenefitiesTarget {
+export class BenefitiesTarget {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -44,4 +44,4 @@ class BenefitiesTarget {
   }
 }
 
-module.exports = { BenefitiesTarget };
+export default BenefitiesTarget;
