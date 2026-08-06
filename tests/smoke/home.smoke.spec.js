@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { HomePage } from '../../pages/home/HomePage.js';
 
-test.describe('Home pública @smoke @desktop', () => {
-  test('expõe os contratos essenciais sem alterar dados @smoke @desktop', async ({ page }) => {
+test.describe('Home pública @smoke-prod @desktop', () => {
+  test('expõe os contratos essenciais sem alterar dados', async ({ page }) => {
     const home = new HomePage(page);
     await home.runProductionSmokeCheck();
     await expect(home.logoImage).toBeVisible();

@@ -7,6 +7,18 @@ falha), mas ainda não representa uma automação E2E completa de e-commerce. An
 a validação documentada nem sequer podia ser executada porque o projeto `mobile` não existia,
 não havia pipeline de regressão QA e testes `@smoke` estavam fora de `tests/smoke/`.
 
+## Atualização — 2026-08-06
+
+- `BasePage` e os Page Objects `Header`, `CatalogPage`, `ProductPage` e `CheckoutPage` foram
+  estruturados em JavaScript com ES Modules.
+- as suítes agora usam `@smoke-prod` e `@full-qa`, com checkout excluído de ambas as jornadas;
+- origem, ambiente e destino do checkout são validados em runtime, e endpoints de pedido são
+  bloqueados;
+- filtro e paginação passaram em QA desktop; filtro também passou em mobile;
+- a nova cobertura detectou MiniCart vazio após compra rápida e href duplicado na paginação mobile.
+
+Detalhes reproduzíveis: [`docs/known-issues.md`](docs/known-issues.md).
+
 ## Corrigido nesta revisão
 
 - projetos QA desktop e mobile separados do smoke de produção;

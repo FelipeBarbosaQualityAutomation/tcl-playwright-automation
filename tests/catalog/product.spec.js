@@ -4,7 +4,7 @@ import { CartPage } from '../../pages/checkout/CartPage.js';
 import { HomePage } from '../../pages/home/HomePage.js';
 import { ProductPage } from '../../pages/catalog/ProductPage.js';
 
-test.describe('PDP @regression', () => {
+test.describe('PDP @full-qa', () => {
   test('carrega produto disponível com preço', async ({ page }) => {
     const home = new HomePage(page);
     const product = new ProductPage(page);

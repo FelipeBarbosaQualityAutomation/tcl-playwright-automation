@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import { MiniCart } from '../../components/MiniCart.js';
 import { ProductPage } from '../catalog/ProductPage.js';
+import { CheckoutPage } from './CheckoutPage.js';
 
 /**
  * VTEX Checkout cart step (`/checkout#/cart`) plus helpers to seed it from PDP.
@@ -13,6 +14,7 @@ export class CartPage {
   constructor(page) {
     this.page = page;
     this.minicart = new MiniCart(page);
+    this.checkout = new CheckoutPage(page);
 
     this.placeOrderButton = page.locator('#cart-to-orderform').locator('visible=true');
     this.chooseMoreProducts = page.locator('#cart-choose-more-products').locator('visible=true');
@@ -45,8 +47,7 @@ export class CartPage {
     await pdp.expectLoaded();
     await pdp.addToCart();
     await this.minicart.goToCheckout();
-    await this.page.waitForURL(/checkout/, { timeout: 45_000 });
-    await this.page.waitForLoadState('domcontentloaded');
+    await this.checkout.waitForSafeDestination(['cart']);
     await expect(this.placeOrderButton).toBeVisible({ timeout: 30_000 });
 
     if (quantity > 1 && product.sku) {
@@ -67,13 +68,12 @@ export class CartPage {
     await pdp.expectLoaded();
     await pdp.addToCart();
     await this.minicart.goToCheckout();
-    await this.page.waitForURL(/checkout/, { timeout: 45_000 });
+    await this.checkout.waitForSafeDestination(['cart']);
     await expect(this.placeOrderButton).toBeVisible({ timeout: 30_000 });
   }
 
   async gotoCart() {
-    await this.page.goto('/checkout#/cart');
-    await this.page.waitForLoadState('domcontentloaded');
+    await this.checkout.goto('/checkout#/cart');
     await expect
       .poll(
         async () => {
@@ -91,6 +91,7 @@ export class CartPage {
    * @param {string} sku
    */
   async removeItem(sku) {
+    this.checkout.safety.assertQaMutationAllowed('remover item no checkout cart');
     const rowsBefore = await this.cartRows.count();
     const remove = this.page.locator(`#item-remove-${sku}`).locator('visible=true');
     if (await remove.count()) {
@@ -107,6 +108,7 @@ export class CartPage {
    * @param {string[]} skus
    */
   async clearCart(skus = []) {
+    this.checkout.safety.assertQaMutationAllowed('limpar checkout cart');
     if (skus.length) {
       for (const sku of skus) {
         const btn = this.page.locator(`#item-remove-${sku}`).locator('visible=true');
@@ -157,6 +159,7 @@ export class CartPage {
    * @param {number} quantity
    */
   async setQuantity(sku, quantity) {
+    this.checkout.safety.assertQaMutationAllowed('alterar quantidade no checkout cart');
     const input = this.page.locator(`#item-quantity-${sku}`).locator('visible=true');
     await expect(input).toBeVisible({ timeout: 15_000 });
     const current = parseInt((await input.inputValue()) || '1', 10);
@@ -181,6 +184,7 @@ export class CartPage {
    * @param {number} times
    */
   async incrementQuantityByName(productName, times) {
+    this.checkout.safety.assertQaMutationAllowed('aumentar quantidade no checkout cart');
     const row = this.page
       .locator('tr.hproduct, .product-item')
       .filter({ hasText: productName })
@@ -200,6 +204,7 @@ export class CartPage {
    * @param {number} times
    */
   async decrementQuantityByName(productName, times) {
+    this.checkout.safety.assertQaMutationAllowed('diminuir quantidade no checkout cart');
     const row = this.page
       .locator('tr.hproduct, .product-item')
       .filter({ hasText: productName })
@@ -232,6 +237,7 @@ export class CartPage {
    * @param {string} zipCode
    */
   async typeZipCode(zipCode) {
+    this.checkout.safety.assertQaMutationAllowed('calcular frete no checkout cart');
     if (await this.shippingOpen.isVisible()) {
       await this.shippingOpen.click();
     }
@@ -266,6 +272,7 @@ export class CartPage {
    * @param {string} code
    */
   async applyCoupon(code) {
+    this.checkout.safety.assertQaMutationAllowed('aplicar cupom no checkout cart');
     await this.openCouponField();
     await this.couponInput.fill(code);
     await this.couponAddButton.click();
@@ -285,7 +292,7 @@ export class CartPage {
   }
 
   async clickPlaceOrder() {
-    await this.placeOrderButton.click();
+    await this.checkout.continueFromCart(this.placeOrderButton);
   }
 
   async clickBackToCart() {

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { HomePage } from '../../pages/home/HomePage.js';
 
-test.describe('Home @regression', () => {
+test.describe('Home @full-qa', () => {
   /** @type {HomePage} */
   let homePage;
 
@@ -11,19 +11,19 @@ test.describe('Home @regression', () => {
   });
 
   test.describe('LGPD e Modais', () => {
-    test('deve tratar cookies e modais promocionais silenciosamente @regression', async () => {
+    test('deve tratar cookies e modais promocionais silenciosamente', async () => {
       await homePage.handleCookieConsent();
       await expect(homePage.heroSection).toBeVisible();
     });
   });
 
   test.describe('Hero Banner', () => {
-    test('deve exibir CTA navegável do hero @regression', async () => {
+    test('deve exibir CTA navegável do hero', async () => {
       await expect(homePage.heroSection).toBeVisible();
       await expect(homePage.heroCTA).toHaveAttribute('href', /\S+/);
     });
 
-    test('deve redirecionar ao clicar no CTA do hero @regression', async ({ page }) => {
+    test('deve redirecionar ao clicar no CTA do hero', async ({ page }) => {
       const heroCTA = homePage.heroCTA.first();
       await expect(heroCTA).toBeVisible();
       await expect(heroCTA).toHaveAttribute('href', /\S+/);
@@ -35,20 +35,20 @@ test.describe('Home @regression', () => {
   });
 
   test.describe('Vitrine & Skeletons', () => {
-    test('deve resolver skeletons e exibir cards reais da vitrine @regression', async () => {
+    test('deve resolver skeletons e exibir cards reais da vitrine', async () => {
       const { cards } = await homePage.waitForShelfReady();
 
       await expect(homePage.productCardSkeletons.first()).toBeHidden();
       await expect(cards.first()).toBeVisible();
     });
 
-    test('deve retornar contagem de produtos visíveis na vitrine @regression', async () => {
+    test('deve retornar contagem de produtos visíveis na vitrine', async () => {
       const visibleProductsCount = await homePage.getVisibleProductsCount();
 
       expect(visibleProductsCount).toBeGreaterThan(0);
     });
 
-    test('deve navegar ao clicar no primeiro card de produto @regression', async ({ page }) => {
+    test('deve navegar ao clicar no primeiro card de produto', async ({ page }) => {
       await homePage.waitForShelfReady();
       await homePage.clickProductCardByIndex(0);
 
@@ -57,13 +57,13 @@ test.describe('Home @regression', () => {
   });
 
   test.describe('Header & Busca', () => {
-    test('deve submeter busca por palavra-chave válida @regression', async ({ page }) => {
+    test('deve submeter busca por palavra-chave válida', async ({ page }) => {
       await homePage.searchFor('Smart TV');
 
       await expect(page).toHaveURL(/[?&]q=Smart\+?TV|\/s\?/i);
     });
 
-    test('deve submeter busca por modelo ou SKU exato @regression', async ({ page }) => {
+    test('deve submeter busca por modelo ou SKU exato', async ({ page }) => {
       const sku = process.env.SEARCH_SKU || '55P755';
       await homePage.searchFor(sku);
 
@@ -72,7 +72,7 @@ test.describe('Home @regression', () => {
       );
     });
 
-    test('deve exibir botões institucionais de logo, login e carrinho @regression', async () => {
+    test('deve exibir botões institucionais de logo, login e carrinho', async () => {
       await expect(homePage.logo).toBeVisible();
       await expect(homePage.loginButton.first()).toBeVisible();
       await expect(homePage.cartButton.first()).toBeVisible();
@@ -80,13 +80,13 @@ test.describe('Home @regression', () => {
   });
 
   test.describe('Incentivos & Rodapé', () => {
-    test('deve exibir selos de incentivo de frete, descontos e parcelamento @regression', async () => {
+    test('deve exibir selos de incentivo de frete, descontos e parcelamento', async () => {
       await expect(homePage.discountIncentive).toBeVisible();
       await expect(homePage.deliveryIncentive).toBeVisible();
       await expect(homePage.promotionsIncentive).toBeVisible();
     });
 
-    test('deve exibir newsletter e bloco de rodapé @regression', async () => {
+    test('deve exibir newsletter e bloco de rodapé', async () => {
       await homePage.newsletterHeading.scrollIntoViewIfNeeded();
       await expect(homePage.newsletterHeading).toBeVisible();
       await expect(homePage.newsletterEmail).toBeEditable();
@@ -96,7 +96,7 @@ test.describe('Home @regression', () => {
   });
 
   test.describe('Móvel & Responsividade', () => {
-    test('deve manter os contratos essenciais no viewport configurado @regression', async () => {
+    test('deve manter os contratos essenciais no viewport configurado', async () => {
       await expect(homePage.logoImage).toBeVisible();
       await expect(homePage.searchInput).toBeVisible();
       await expect(homePage.heroSection).toBeVisible();
