@@ -12,6 +12,7 @@ export class MosaicBanners {
     this.mainBanner = this.container.locator('[class*="mosaic-banners__main-banner"]');
     this.secondaryBanners = this.container.locator('[class*="mosaic-banners__secondary-banners"]');
     this.banners = this.container.locator('[data-fs-custom-banner="true"]');
+    this.links = this.container.locator('a[href]');
 
     this.p7k = this.bannerByAlt('banner_tv_p7k_qled_tcl');
     this.freshIn = this.bannerByAlt('banner_ar_condicionado_tcl_fresh_in');
@@ -24,7 +25,7 @@ export class MosaicBanners {
   }
 
   linkFor(bannerLocator) {
-    return bannerLocator.locator('xpath=ancestor::a[1]');
+    return this.links.filter({ has: bannerLocator }).first();
   }
 
   async scrollIntoView() {

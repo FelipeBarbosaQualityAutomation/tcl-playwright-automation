@@ -87,6 +87,15 @@ export class CatalogPage extends BasePage {
     };
   }
 
+  async openFirstProduct() {
+    const href = await this.productLinks.getAttribute('href');
+    if (!href) throw new Error('O primeiro card não possui href para PDP.');
+
+    await this.productLinks.click();
+    const expected = new URL(href, this.page.url());
+    await expect(this.page).toHaveURL((url) => url.pathname === expected.pathname);
+  }
+
   async hrefSignature() {
     return this.productCards.locator('a[href*="/p"]').evaluateAll((links) =>
       links
