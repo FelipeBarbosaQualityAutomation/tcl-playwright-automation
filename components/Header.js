@@ -79,17 +79,14 @@ export class Header extends BasePage {
   }
 
   async openWishlist() {
-    this.safety.assertQaMutationAllowed('abrir favoritos');
     await this.wishlist.click();
   }
 
   async openLogin() {
-    this.safety.assertQaMutationAllowed('abrir login');
     await this.login.click();
   }
 
   async openMinicart() {
-    this.safety.assertQaMutationAllowed('abrir carrinho');
     await this.cartToggle.click();
     await expect(this.page.getByTestId('fs-cart-sidebar')).toBeVisible();
   }

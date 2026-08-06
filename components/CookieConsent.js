@@ -56,7 +56,9 @@ export class CookieConsent {
     }
 
     if (await this.acceptAll.isVisible()) {
-      await this.acceptAll.click();
+      // O banner pode surgir depois do MiniCart. A ativação por teclado evita a disputa de
+      // ponteiros entre os dois overlays e respeita o contrato acessível role=button.
+      await this.acceptAll.press('Enter');
       await expect(this.acceptAll).toBeHidden();
     }
   }

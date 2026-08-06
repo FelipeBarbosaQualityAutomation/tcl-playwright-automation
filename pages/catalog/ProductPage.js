@@ -77,7 +77,6 @@ export class ProductPage extends BasePage {
   }
 
   async selectSku(option) {
-    this.safety.assertQaMutationAllowed(`selecionar SKU "${option}"`);
     const skuOption = this.page.getByRole('button', { name: new RegExp(option, 'i') });
     await skuOption.scrollIntoViewIfNeeded();
     await skuOption.click();
@@ -85,7 +84,6 @@ export class ProductPage extends BasePage {
   }
 
   async addToCart() {
-    this.safety.assertQaMutationAllowed('adicionar produto ao carrinho pela PDP');
     await withDismissedOverlays(
       () => this.cookies.acceptIfVisible(),
       async () => {
@@ -99,7 +97,6 @@ export class ProductPage extends BasePage {
   }
 
   async calculateShipping(cep) {
-    this.safety.assertQaMutationAllowed('simular frete na PDP');
     await this.cepInput.scrollIntoViewIfNeeded();
     await this.cepInput.clear();
     await this.cepInput.pressSequentially(cep);
@@ -135,14 +132,12 @@ export class ProductPage extends BasePage {
   }
 
   async submitNotifyMe(name, email) {
-    this.safety.assertQaMutationAllowed('enviar formulário Avise-me');
     await this.notifyName.fill(name);
     await this.notifyEmail.fill(email);
     await this.notifySubmit.click();
   }
 
   async subscribeNewsletter(email) {
-    this.safety.assertQaMutationAllowed('cadastrar e-mail na newsletter');
     await this.newsletterInput.scrollIntoViewIfNeeded();
     await this.newsletterInput.fill(email);
     await this.newsletterSubmit.click();

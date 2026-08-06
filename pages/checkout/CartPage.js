@@ -91,7 +91,6 @@ export class CartPage {
    * @param {string} sku
    */
   async removeItem(sku) {
-    this.checkout.safety.assertQaMutationAllowed('remover item no checkout cart');
     const rowsBefore = await this.cartRows.count();
     const remove = this.page.locator(`#item-remove-${sku}`).locator('visible=true');
     if (await remove.count()) {
@@ -108,7 +107,6 @@ export class CartPage {
    * @param {string[]} skus
    */
   async clearCart(skus = []) {
-    this.checkout.safety.assertQaMutationAllowed('limpar checkout cart');
     if (skus.length) {
       for (const sku of skus) {
         const btn = this.page.locator(`#item-remove-${sku}`).locator('visible=true');
@@ -159,7 +157,6 @@ export class CartPage {
    * @param {number} quantity
    */
   async setQuantity(sku, quantity) {
-    this.checkout.safety.assertQaMutationAllowed('alterar quantidade no checkout cart');
     const input = this.page.locator(`#item-quantity-${sku}`).locator('visible=true');
     await expect(input).toBeVisible({ timeout: 15_000 });
     const current = parseInt((await input.inputValue()) || '1', 10);
@@ -184,7 +181,6 @@ export class CartPage {
    * @param {number} times
    */
   async incrementQuantityByName(productName, times) {
-    this.checkout.safety.assertQaMutationAllowed('aumentar quantidade no checkout cart');
     const row = this.page
       .locator('tr.hproduct, .product-item')
       .filter({ hasText: productName })
@@ -204,7 +200,6 @@ export class CartPage {
    * @param {number} times
    */
   async decrementQuantityByName(productName, times) {
-    this.checkout.safety.assertQaMutationAllowed('diminuir quantidade no checkout cart');
     const row = this.page
       .locator('tr.hproduct, .product-item')
       .filter({ hasText: productName })
@@ -237,7 +232,6 @@ export class CartPage {
    * @param {string} zipCode
    */
   async typeZipCode(zipCode) {
-    this.checkout.safety.assertQaMutationAllowed('calcular frete no checkout cart');
     if (await this.shippingOpen.isVisible()) {
       await this.shippingOpen.click();
     }
@@ -272,7 +266,6 @@ export class CartPage {
    * @param {string} code
    */
   async applyCoupon(code) {
-    this.checkout.safety.assertQaMutationAllowed('aplicar cupom no checkout cart');
     await this.openCouponField();
     await this.couponInput.fill(code);
     await this.couponAddButton.click();

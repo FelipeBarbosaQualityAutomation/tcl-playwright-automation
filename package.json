@@ -7,9 +7,10 @@
   },
   "scripts": {
     "test": "npm run test:full-qa",
-    "test:full-qa": "ENV=qa npx playwright test --project=desktop --project=mobile --grep '@full-qa(?=\\s|$)'",
-    "test:smoke-prod": "ENV=prod npx playwright test --project=prod-smoke",
-    "test:smoke": "npm run test:smoke-prod",
+    "test:full-qa": "ENV=qa npx playwright test --project=desktop --project=mobile",
+    "test:production": "ENV=prod npx playwright test --project=prod-smoke",
+    "test:smoke-prod": "npm run test:production",
+    "test:smoke": "npm run test:production",
     "test:headed": "npx playwright test --headed",
     "test:report": "npx playwright show-report",
     "lint": "eslint . --ext .js,.cjs",
