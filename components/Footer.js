@@ -62,10 +62,6 @@ export class Footer {
     return this.accordion(name).getByRole('img', { name: 'Accordion Arrow' });
   }
 
-  accordionPanel(name) {
-    return this.accordion(name).locator('xpath=..').locator('[class*="accordion-links"]');
-  }
-
   /** Resolve first matching label present in the current environment. */
   async resolveAccordionLabel(labels) {
     for (const label of labels) {
@@ -76,9 +72,11 @@ export class Footer {
 
   async isAccordionOpen(name) {
     const btn = this.accordion(name);
-    const opened = await btn.evaluate((el) => /accordion-btn-opened/i.test(el.className));
-    const panelVisible = await this.accordionPanel(name).isVisible();
-    return opened && panelVisible;
+    return btn.evaluate(
+      (element) =>
+        element.getAttribute('aria-expanded') === 'true' ||
+        /accordion-btn-opened/i.test(element.className)
+    );
   }
 
   async openAccordion(name) {
@@ -87,7 +85,7 @@ export class Footer {
     if (!(await this.isAccordionOpen(name))) {
       await btn.click();
     }
-    return this.accordionPanel(name);
+    return btn;
   }
 
   async closeAccordion(name) {

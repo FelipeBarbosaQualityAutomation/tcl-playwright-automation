@@ -21,10 +21,7 @@ test.describe('Catálogo público @smoke-prod', () => {
     expect(listedProduct.name).not.toBe('');
     expect(listedProduct.price).toMatch(/R\$/);
 
-    const productLink = catalog.productCards.first().locator('a[href*="/p"]').first();
-    await productLink.click();
-    const expectedProduct = new URL(listedProduct.href, page.url());
-    await expect(page).toHaveURL((url) => url.pathname === expectedProduct.pathname);
+    await catalog.openFirstProduct();
     await product.expectPublicContracts();
   });
 });

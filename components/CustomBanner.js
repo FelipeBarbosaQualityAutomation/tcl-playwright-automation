@@ -8,6 +8,7 @@ export class CustomBanner {
   constructor(page) {
     this.page = page;
     this.banners = page.locator('[data-fs-custom-banner="true"]');
+    this.bannerLinks = page.locator('a[data-fs-custom-banner-wrapper-link="true"]');
     this.sections = page.locator('[class*="SingleBanner_single-banner__section"]');
     // Selected node: Call of Duty promo
     this.callOfDutyBanner = page.getByRole('img', {
@@ -23,7 +24,7 @@ export class CustomBanner {
   }
 
   linkForBanner(bannerLocator) {
-    return bannerLocator.locator('xpath=ancestor::a[1]');
+    return this.bannerLinks.filter({ has: bannerLocator }).first();
   }
 
   async scrollToCallOfDuty() {
