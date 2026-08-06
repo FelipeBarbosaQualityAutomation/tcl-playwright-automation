@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { CookieConsent } from '../components/CookieConsent.js';
+import { CookieConsent } from '../../components/CookieConsent.js';
 
 /**
  * Product Comparator (épico TB-233) — FastStore page `/comparador`.

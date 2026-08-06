@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { HomePage } from '../pages/HomePage.js';
+import { HomePage } from '../../pages/home/HomePage.js';
 
 test.describe('Home @regression', () => {
   /** @type {HomePage} */

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { HomePage } from '../../pages/HomePage.js';
+import { HomePage } from '../../pages/home/HomePage.js';
 
 test.describe('Home pública @smoke @desktop', () => {
   test('expõe os contratos essenciais sem alterar dados @smoke @desktop', async ({ page }) => {

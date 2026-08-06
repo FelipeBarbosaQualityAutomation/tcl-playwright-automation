@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
-import { CookieConsent } from '../components/CookieConsent.js';
-import { revealLazyContent } from '../helpers/uiResilience.js';
+import { CookieConsent } from '../../components/CookieConsent.js';
+import { revealLazyContent } from '../../helpers/uiResilience.js';
 
 /**
  * Category / search listing (FastStore PLP).

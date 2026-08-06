@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { CookieConsent } from '../components/CookieConsent.js';
+import { CookieConsent } from '../../components/CookieConsent.js';
 
 /**
  * My Account (VTEX account pages).

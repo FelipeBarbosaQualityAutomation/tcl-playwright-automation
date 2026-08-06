@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-import { CartPage } from '../pages/CartPage.js';
-import { HomePage } from '../pages/HomePage.js';
-import { ProductPage } from '../pages/ProductPage.js';
+import { CartPage } from '../../pages/checkout/CartPage.js';
+import { HomePage } from '../../pages/home/HomePage.js';
+import { ProductPage } from '../../pages/catalog/ProductPage.js';
 
 test.describe('PDP @regression', () => {
   test('carrega produto disponível com preço', async ({ page }) => {

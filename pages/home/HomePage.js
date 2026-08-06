@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
-import { CookieConsent } from '../components/CookieConsent.js';
-import { Header } from '../components/Header.js';
-import { MobileMenu } from '../components/MobileMenu.js';
+import { CookieConsent } from '../../components/CookieConsent.js';
+import { Header } from '../../components/Header.js';
+import { MobileMenu } from '../../components/MobileMenu.js';
 import {
   revealLazyContent,
   waitForHydratedContent,
   withDismissedOverlays,
-} from '../helpers/uiResilience.js';
+} from '../../helpers/uiResilience.js';
 
 /** Page Object da Home. Locators descrevem contratos; métodos executam ações observáveis. */
 export class HomePage {

@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
-import { CookieConsent } from '../components/CookieConsent.js';
-import { MiniCart } from '../components/MiniCart.js';
-import { withDismissedOverlays } from '../helpers/uiResilience.js';
+import { CookieConsent } from '../../components/CookieConsent.js';
+import { MiniCart } from '../../components/MiniCart.js';
+import { withDismissedOverlays } from '../../helpers/uiResilience.js';
 
 /**
  * Page Object para a Página de Detalhes do Produto (PDP)

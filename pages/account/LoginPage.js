@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
-import { CookieConsent } from '../components/CookieConsent.js';
-import { Header } from '../components/Header.js';
+import { CookieConsent } from '../../components/CookieConsent.js';
+import { Header } from '../../components/Header.js';
 
 /**
  * VTEX ID login (FastStore /login → /api/io/login).

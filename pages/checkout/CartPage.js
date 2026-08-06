@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
-import { MiniCart } from '../components/MiniCart.js';
-import { ProductPage } from './ProductPage.js';
+import { MiniCart } from '../../components/MiniCart.js';
+import { ProductPage } from '../catalog/ProductPage.js';
 
 /**
  * VTEX Checkout cart step (`/checkout#/cart`) plus helpers to seed it from PDP.
