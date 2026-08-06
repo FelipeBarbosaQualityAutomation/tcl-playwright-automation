@@ -63,6 +63,13 @@ jobs:
       QA_CARD_MONTH: ${{ secrets.QA_CARD_MONTH }}
       QA_CARD_YEAR: ${{ secrets.QA_CARD_YEAR }}
       QA_CARD_CVV: ${{ secrets.QA_CARD_CVV }}
+      USER_EMAIL: ${{ secrets.USER_EMAIL }}
+      USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
+      OTP_TEST_EMAIL: ${{ secrets.OTP_TEST_EMAIL }}
+      TEST_EMAIL_BASE: ${{ secrets.TEST_EMAIL_BASE }}
+      TEST_MAIL_API_URL: ${{ secrets.TEST_MAIL_API_URL }}
+      TEST_MAIL_API_TOKEN: ${{ secrets.TEST_MAIL_API_TOKEN }}
+      REGISTRATION_OTP_CODE: ${{ secrets.REGISTRATION_OTP_CODE }}
 
     steps:
       - name: Checkout repository

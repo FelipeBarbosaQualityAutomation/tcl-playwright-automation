@@ -26,7 +26,10 @@ export class Header extends BasePage {
     this.searchSubmit = this.search.getByRole('button').first();
 
     this.wishlist = this.header.getByRole('link', { name: /favoritos|wishlist/i }).first();
-    this.login = this.header.getByRole('link', { name: /entrar|login|minha conta/i }).first();
+    this.login = this.header
+      .getByRole('link', { name: /entrar|login|minha conta/i })
+      .or(this.header.locator('a[href*="/login"]'))
+      .first();
     this.cartToggle = this.header
       .getByTestId('cart-toggle')
       .or(this.header.getByRole('button', { name: /carrinho|shopping cart/i }))
