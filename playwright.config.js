@@ -8,6 +8,7 @@ const baseURL = new URL(process.env.BASE_URL?.trim() || ENVIRONMENTS[envName])
   .toString()
   .replace(/\/$/, '');
 const isCI = Boolean(process.env.CI);
+const allureResults = process.env.ALLURE_RESULTS_DIR || 'allure-results';
 const productionTag = /@(smoke-prod|e2e)(?=\s|$)/;
 const qaTag = /@(full-qa|e2e)(?=\s|$)/;
 const smokeFiles = /smoke\/.*\.spec\.js$/;
@@ -26,6 +27,7 @@ export default defineConfig({
     ['html', { open: 'never', outputFolder: 'playwright-report' }],
     ['junit', { outputFile: 'test-results/junit.xml' }],
     ['json', { outputFile: 'test-results/results.json' }],
+    ['allure-playwright', { resultsDir: allureResults, detail: true, suiteTitle: false }],
   ],
   globalSetup: './global.setup.js',
   metadata: { environment: envName, baseURL },

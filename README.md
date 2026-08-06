@@ -6,13 +6,14 @@ Os testes acessam ambientes externos; este repositório não inicia servidor loc
 
 ## Ambientes
 
-| Ambiente | URL                          | Projetos            | Limites                        |
-| -------- | ---------------------------- | ------------------- | ------------------------------ |
-| QA       | `https://tclsempqa.vtex.app` | `desktop`, `mobile` | Regressão e escrita controlada |
-| Produção | `https://www.lojatcl.com.br` | `prod-smoke`        | Somente leitura                |
+| Ambiente | URL padrão                   | Projetos            | Comportamento                               |
+| -------- | ---------------------------- | ------------------- | ------------------------------------------- |
+| QA       | `https://tclsempqa.vtex.app` | `desktop`, `mobile` | Jornada completa, incluindo pedido de teste |
+| Produção | `https://www.lojatcl.com.br` | `prod-smoke`        | Jornada até pagamento, sem fechar o pedido  |
 
-Produção não executa login, cadastro, conta, carrinho, checkout, pagamento ou criação de pedido.
-`BASE_URL` pode sobrescrever o domínio somente em uma execução controlada.
+`BASE_URL` sobrescreve a URL padrão e permite executar a mesma configuração em workspaces/previews
+da VTEX. Produção prioriza a experiência real da loja: Home, busca, PDP, carrinho e preenchimento do
+checkout. A jornada para obrigatoriamente antes do clique final de pagamento.
 
 ## Cobertura atual
 
@@ -21,9 +22,9 @@ Produção não executa login, cadastro, conta, carrinho, checkout, pagamento ou
 | Home                | LGPD, hero, vitrines, busca, header, incentivos, newsletter e rodapé       |
 | Catálogo/PDP        | PLP, filtros, ordenação, paginação, estado vazio, MiniCart, título e preço |
 | PLP e comparação    | `CatalogPage` ativo; comparação disponível para evolução em QA             |
-| Carrinho e checkout | MiniCart em QA; checkout isolado, com allowlist e bloqueio de pedido       |
+| Carrinho e checkout | Jornada nos dois ambientes; fechamento somente em QA                       |
 | Login e conta       | Page Objects disponíveis; dependem de massa e credenciais controladas      |
-| Produção            | smoke público e não invasivo da Home                                       |
+| Produção            | Home → busca → PDP → carrinho → checkout → pagamento                       |
 
 A navegação exploratória usada como referência também mapeou páginas institucionais, categorias,
 busca, galeria da PDP, variações, comparação, favoritos, conta e checkout. A gravação bruta não é
@@ -34,8 +35,8 @@ seguras para produção.
 
 ```text
 .github/workflows/
-  qa-regression.yml          # lint, formatação e regressão QA
-  production-smoke.yml       # smoke isolado de produção
+  qa-regression.yml          # quality gates, 4 shards e Allure consolidado
+  production-smoke.yml       # jornada prioritária de produção e Allure
 api/                         # clientes de API
 components/                  # componentes compartilhados da interface
 data/                        # ambientes e geração de dados sintéticos
@@ -61,6 +62,8 @@ tests/
   catalog/
     catalog.full-qa.spec.js
     product.spec.js
+  e2e/
+    storefront-checkout.spec.js
   security/
     checkout-safety.spec.js
   smoke/
@@ -82,9 +85,82 @@ permanecem em `components/`; dados e sincronização não ficam dentro dos teste
 - Um Page Object declara locators no construtor e oferece ações com resultado observável.
 - Um teste `@smoke-prod` deve ser comprovadamente seguro para produção e permanecer em
   `tests/smoke/`.
-- Um teste `@full-qa` pode alterar estado efêmero de catálogo/carrinho, mas nunca entra no checkout.
+- Um teste `@e2e` percorre Home, busca, PDP, carrinho e checkout em QA e produção.
+- `CheckoutPage.finalizeOrder()` submete o pedido somente quando `ENV !== 'prod'`.
 
 As convenções completas estão em [`docs/pom-guidelines.md`](docs/pom-guidelines.md).
+
+## Como adicionar cobertura
+
+### Novo cenário
+
+1. Escolha o domínio em `tests/`: `home/`, `catalog/`, `e2e/`, `security/` ou `smoke/`.
+2. Reutilize ou crie o Page Object correspondente. Locators ficam no construtor; a spec chama
+   somente intenções de negócio.
+3. Gere clientes, CPF, telefone e pagamento em `data/factory.js`. Nunca grave dados reais na spec.
+4. Aplique a tag conforme a finalidade:
+   - `@smoke-prod`: contrato público rápido e seguro para produção;
+   - `@e2e`: jornada comercial compartilhada entre QA e produção;
+   - `@full-qa`: cenário destrutivo, negativo, incomum ou exclusivo de QA.
+5. Use assertions web-first e valide o resultado de negócio, não apenas o clique.
+
+Exemplo em JavaScript ES Modules:
+
+```js
+import { expect, test } from '@playwright/test';
+
+import { CatalogPage } from '../../pages/catalog/CatalogPage.js';
+
+test.describe('Catálogo @full-qa', () => {
+  test('mantém produtos após ordenar', async ({ page }) => {
+    const catalog = new CatalogPage(page);
+
+    await catalog.goto('/tvs');
+    await catalog.expectLoaded();
+    await catalog.selectOrderBy('Menor preço');
+    await expect(catalog.productCards.first()).toBeVisible();
+  });
+});
+```
+
+Antes de enviar o cenário:
+
+```bash
+npm run lint
+npm run format:check
+ENV=qa npx playwright test tests/catalog/nova-cobertura.spec.js --project=desktop
+```
+
+### Nova suíte
+
+- Crie uma pasta em `tests/` apenas quando ela representar uma capacidade de negócio diferente das
+  existentes.
+- Prefira selecionar a suíte por tags. Um projeto novo no `playwright.config.js` só é necessário
+  quando houver navegador, viewport, credencial ou política de ambiente diferente.
+- Adicione um script em `package.json` quando a suíte precisar de um comando estável para CI.
+- Confira a seleção sem abrir navegador:
+
+```bash
+ENV=qa npx playwright test --list --grep @full-qa
+ENV=prod npx playwright test --list --project=prod-smoke
+```
+
+O segundo comando deve listar apenas `@smoke-prod` e `@e2e`. Qualquer teste capaz de clicar em
+`#payment-data-submit` fora de `CheckoutPage.finalizeOrder()` deve ser rejeitado na revisão.
+
+### Nova pipeline
+
+1. Use Node.js 22, `npm ci` e a mesma versão de Playwright declarada no projeto.
+2. Defina explicitamente `ENV` e permita `BASE_URL` opcional no `workflow_dispatch`.
+3. Para regressão ampla, use quatro shards com `--shard=N/4`.
+4. Publique `allure-results` por shard e consolide-os em um job com `if: always()`.
+5. Preserve trace, screenshot, vídeo e relatório Playwright para falhas.
+6. Nunca coloque tokens ou massa de cliente no YAML; use GitHub Secrets.
+
+Use `.github/workflows/qa-regression.yml` como modelo para sharding e merge do Allure. Para uma
+pipeline de produção, use `.github/workflows/production-smoke.yml`: ela executa `@smoke-prod` e
+`@e2e`, gera `allure-report-production` e depende da trava de `CheckoutPage.finalizeOrder()` para
+nunca fechar pedidos reais.
 
 ## Instalação
 
@@ -117,46 +193,64 @@ ENV=qa npx playwright test --project=desktop
 ENV=qa npx playwright test --project=mobile
 ```
 
-Smoke de produção (`@smoke-prod`):
+Jornada prioritária de produção (`@smoke-prod` e `@e2e`):
 
 ```bash
-npm run test:smoke-prod
+npm run test:production
 ```
 
-Relatório local:
+Preview VTEX:
+
+```bash
+ENV=qa BASE_URL=https://workspace--conta.myvtex.com npm run test:full-qa
+ENV=prod BASE_URL=https://workspace--conta.myvtex.com npm run test:production
+```
+
+Relatórios locais:
 
 ```bash
 npm run test:report
+npm run allure:generate
 ```
 
 ## Evidências e CI
 
-Falhas retêm trace, screenshot e vídeo. A execução também gera relatórios HTML, JUnit e JSON.
+Falhas retêm trace, screenshot e vídeo. A execução também gera relatórios HTML, JUnit, JSON e
+resultados Allure.
 
-- `qa-regression.yml` executa quality gates e a matriz desktop/mobile em QA.
-- `production-smoke.yml` executa exclusivamente o projeto `prod-smoke`.
-- Artefatos são publicados somente quando necessários para diagnóstico.
+- `qa-regression.yml` divide desktop/mobile em quatro shards, consolida os resultados e publica um
+  único artefato `allure-report-final`.
+- `production-smoke.yml` executa `@smoke-prod` e `@e2e` e publica
+  `allure-report-production`.
+- Ambos aceitam `BASE_URL` opcional em `workflow_dispatch`.
+- Relatórios Allure são publicados em toda execução; evidências pesadas ficam retidas nas falhas.
 
-## Tags e isolamento
+Quando o repositório e o plano permitem GitHub Pages, o relatório mais recente da jornada de
+produção é publicado em
+<https://felipebarbosaqualityautomation.github.io/Cypress-to-playwright-TCL/>. O job
+`publish_allure_pages` executa mesmo quando um teste falha, permitindo consultar publicamente a
+evidência antes de o job `production_quality_gate` preservar o resultado vermelho do workflow.
+Para a primeira publicação, use **Settings → Pages → Source: GitHub Actions**. Em repositório privado
+sem suporte a Pages no plano atual, os jobs de publicação são ignorados e o Allure continua disponível
+como artefato do Actions.
 
-| Tag           | Ambiente | Permitido                                               |
-| ------------- | -------- | ------------------------------------------------------- |
-| `@smoke-prod` | Produção | navegação pública e leitura de DOM                      |
-| `@full-qa`    | QA       | filtros, ordenação, paginação, busca e carrinho efêmero |
+## Tags e ambientes
 
-Os projetos `desktop` e `mobile` selecionam somente `@full-qa` e ignoram `tests/checkout/`. O
-projeto `prod-smoke` seleciona somente `@smoke-prod` e rejeita tags de conta, carrinho, checkout,
-pedido, pagamento ou escrita.
+| Tag           | Ambiente      | Cobertura                                            |
+| ------------- | ------------- | ---------------------------------------------------- |
+| `@smoke-prod` | Produção      | contratos públicos rápidos                           |
+| `@full-qa`    | QA            | regressões específicas, negativas e casos incomuns   |
+| `@e2e`        | QA e produção | Home → busca → PDP → carrinho → checkout → pagamento |
 
-## Travas de checkout
+Os projetos `desktop` e `mobile` selecionam `@full-qa` e `@e2e`. O projeto `prod-smoke` seleciona
+`@smoke-prod` e `@e2e`.
 
-- `ENV=qa` com a origem oficial de produção é bloqueado no setup global.
-- Toda mutação valida `ENV`, origem configurada e origem atual da página.
-- O checkout aceita apenas HTTPS, uma allowlist exata de origens e as etapas `cart`, `email`,
-  `profile`, `shipping` e `payment`.
-- Endpoints de criação de pedido/transação são abortados defensivamente antes da jornada.
-- `CheckoutPage` não oferece método de finalização nem clica em `#payment-data-submit`.
-- Origens adicionais de checkout QA exigem `CHECKOUT_ALLOWED_ORIGINS`, separadas por vírgula.
+## Política de checkout
+
+- Previews definidos por `BASE_URL` podem percorrer o checkout conforme o `ENV` escolhido.
+- QA preenche dados pessoais e cartão sintéticos e clica em `#payment-data-submit`.
+- Produção preenche o checkout, seleciona o pagamento e valida o botão, mas não clica nele.
+- A condicional fica centralizada em `CheckoutPage.finalizeOrder()`.
 
 As falhas funcionais observadas durante a validação estão em
 [`docs/known-issues.md`](docs/known-issues.md).
