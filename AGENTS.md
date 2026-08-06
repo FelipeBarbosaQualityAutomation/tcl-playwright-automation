@@ -8,8 +8,10 @@ Este repositório contém uma suíte Playwright E2E somente em JavaScript. Não 
 
 - QA oficial: `https://tclsempqa.vtex.app`
 - Produção: `https://www.lojatcl.com.br`
-- Regressão completa roda somente em QA.
-- Produção roda somente o projeto `prod-smoke`, sem login, cadastro, checkout ou criação de pedido.
+- `BASE_URL` pode apontar para um workspace/preview VTEX em qualquer ambiente.
+- QA executa a regressão completa e pode fechar pedidos com massa sintética de teste.
+- Produção prioriza Home, busca, PDP, carrinho e checkout até o pagamento, mas nunca clica na
+  finalização do pedido.
 
 ## Regras de implementação
 
@@ -20,7 +22,9 @@ Este repositório contém uma suíte Playwright E2E somente em JavaScript. Não 
 - Não use `waitForTimeout`.
 - Não adicione seletores baseados em hashes de CSS quando houver contrato semântico ou `data-testid`.
 - Cenários `@smoke-prod` devem ser seguros para produção e permanecer em `tests/smoke/`.
-- Cenários `@full-qa` não podem navegar para checkout, pagamento ou criação de pedido.
+- Cenários `@e2e` percorrem a jornada completa em QA e produção; somente QA fecha o pedido.
+- Somente `CheckoutPage.finalizeOrder()` pode clicar em `#payment-data-submit`, e apenas quando
+  `ENV !== 'prod'`.
 - Nunca registre tokens, credenciais, dados pessoais ou URLs de webhook.
 
 ## Validação

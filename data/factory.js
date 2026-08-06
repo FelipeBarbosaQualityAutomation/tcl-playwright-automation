@@ -26,3 +26,27 @@ export function createUser() {
     email: faker.internet.email({ firstName, lastName, provider: 'example.com' }).toLowerCase(),
   };
 }
+
+export function createCheckoutProfile() {
+  const user = createUser();
+
+  return {
+    email: user.email,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    document: user.cpf,
+    phone: `119${faker.string.numeric(8)}`,
+  };
+}
+
+export function createTestPayment(document) {
+  return {
+    number: process.env.QA_CARD_NUMBER || '4111111111111111',
+    name: process.env.QA_CARD_NAME || 'QA AUTOMATION',
+    document,
+    month: process.env.QA_CARD_MONTH || '12',
+    year: process.env.QA_CARD_YEAR || '2030',
+    cvv: process.env.QA_CARD_CVV || '123',
+    installments: process.env.QA_CARD_INSTALLMENTS || '1',
+  };
+}

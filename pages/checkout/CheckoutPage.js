@@ -4,7 +4,8 @@ import { BasePage } from '../BasePage.js';
 
 /**
  * Checkout nativo VTEX: profile → shipping → payment.
- * Não expõe método de finalização e bloqueia defensivamente endpoints de criação de pedido.
+ * Produção percorre o formulário completo, mas nunca clica no fechamento final do pedido.
+ * QA pode concluir o pedido com massa sintética de pagamento.
  */
 export class CheckoutPage extends BasePage {
   constructor(page) {
@@ -53,11 +54,31 @@ export class CheckoutPage extends BasePage {
       .locator('#payment-group-creditCardPaymentGroup')
       .or(page.getByRole('tab', { name: /cart[aã]o de cr[eé]dito/i }))
       .first();
-    this.cardNumber = page.locator('#creditCardpayment-card-0-number');
-    this.installments = page.locator('#creditCardpayment-card-0-installments');
+    // O Checkout VTEX V6 isola os campos PCI no iframe do grupo de cartão.
+    this.creditCardFrame = page.frameLocator('iframe[src*="paymentGroup=creditCardPaymentGroup"]');
+    this.cardNumber = this.creditCardFrame.getByRole('textbox', {
+      name: /número do cartão/i,
+    });
+    this.cardName = this.creditCardFrame.getByRole('textbox', {
+      name: /nome impresso no cartão/i,
+    });
+    this.cardDocument = this.creditCardFrame.getByRole('textbox', {
+      name: /cpf|documento/i,
+    });
+    this.installments = this.creditCardFrame.getByRole('combobox', {
+      name: /parcelamentos disponíveis/i,
+    });
+    this.cardMonth = this.creditCardFrame.getByRole('combobox', { name: /validade/i });
+    this.cardYear = this.creditCardFrame.getByRole('combobox').nth(2);
+    this.cardCvv = this.creditCardFrame.getByRole('textbox', {
+      name: /código de segurança/i,
+    });
 
-    // Apenas para assertion de que permanece intocado; não há método que clique nele.
-    this.purchaseSubmit = page.locator('#payment-data-submit');
+    this.purchaseSubmit = page.locator('#payment-data-submit:visible');
+    this.securityVerification = page.getByText('Verificação de segurança', {
+      exact: true,
+    });
+    this.body = page.locator('body');
 
     this.firstNameAlert = page
       .locator('.help.error, .error')
@@ -77,21 +98,14 @@ export class CheckoutPage extends BasePage {
       .first();
   }
 
-  async prepareStep(allowedSteps) {
-    this.safety.assertQaMutationAllowed('interagir com checkout');
-    await this.safety.installOrderCreationGuard();
-    this.safety.assertCheckoutDestination(this.page.url(), allowedSteps);
+  async prepareStep() {
+    this.safety.assertCheckoutDestination(this.page.url());
   }
 
   async goto(path, options = {}) {
     const destination = this.safety.assertCheckoutDestination(path);
-    await this.safety.installOrderCreationGuard();
     await super.goto(destination.toString(), options);
     this.safety.assertCheckoutDestination(this.page.url());
-  }
-
-  assertSafeDestination(allowedSteps) {
-    return this.safety.assertCheckoutDestination(this.page.url(), allowedSteps);
   }
 
   async waitForSafeDestination(allowedSteps) {
@@ -115,7 +129,6 @@ export class CheckoutPage extends BasePage {
     await this.prepareStep(['email', 'profile']);
     await this.preEmailButton.click();
     await expect(this.firstName).toBeVisible({ timeout: 30_000 });
-    this.assertSafeDestination(['profile']);
   }
 
   async typeFirstName(value) {
@@ -193,24 +206,81 @@ export class CheckoutPage extends BasePage {
     await this.prepareStep(['payment']);
     await this.pixOption.click();
     await expect(this.pixOption).toBeVisible();
-    await expect(this.purchaseSubmit).not.toBeFocused();
+    await expect(this.purchaseSubmit).toBeVisible();
+  }
+
+  async selectCreditCard() {
+    await this.prepareStep(['payment']);
+    await this.creditCardOption.click();
+    await expect(this.cardNumber).toBeVisible({ timeout: 30_000 });
+  }
+
+  async fillTestCreditCard(card) {
+    await this.selectCreditCard();
+    await this.cardNumber.fill(card.number);
+    await this.cardName.fill(card.name);
+    if (await this.cardDocument.isVisible()) {
+      await this.cardDocument.fill(card.document.replace(/\D/g, ''));
+    }
+    await this.cardMonth.selectOption(card.month);
+    await this.cardYear.selectOption(card.year.slice(-2));
+    await this.cardCvv.fill(card.cvv);
+
+    await expect(this.installments).toBeEnabled({ timeout: 30_000 });
+    const installmentIndex = Number(card.installments ?? '1');
+    await this.installments.selectOption({ index: installmentIndex });
+  }
+
+  /**
+   * Único ponto autorizado a fechar um pedido.
+   * Em produção o botão é apenas validado e permanece intocado.
+   *
+   * @returns {Promise<boolean>} true quando o pedido foi submetido em QA.
+   */
+  async finalizeOrder() {
+    await this.prepareStep(['payment']);
+    await expect(this.purchaseSubmit).toBeVisible({ timeout: 30_000 });
+
+    if (process.env.ENV !== 'prod') {
+      await expect(this.purchaseSubmit).toBeEnabled({ timeout: 45_000 });
+      await this.purchaseSubmit.click();
+
+      const outcome = await Promise.race([
+        this.page
+          .waitForURL(/orderPlaced|order-confirmation/i, { timeout: 90_000 })
+          .then(() => 'confirmed'),
+        this.securityVerification
+          .waitFor({ state: 'visible', timeout: 90_000 })
+          .then(() => 'captcha'),
+      ]);
+
+      if (outcome === 'captcha') {
+        throw new Error(
+          'QA bloqueou o fechamento automatizado com CAPTCHA. Configure o bypass de automação na VTEX antes de habilitar esta jornada na pipeline.'
+        );
+      }
+
+      return true;
+    }
+
+    return false;
   }
 
   async expectFirstNameAlert() {
-    await expect(this.page.locator('body')).toContainText(/nome|obrigat/i);
+    await expect(this.body).toContainText(/nome|obrigat/i);
     await expect(this.goToShipping).toBeVisible();
   }
 
   async expectLastNameAlert() {
-    await expect(this.page.locator('body')).toContainText(/sobrenome|obrigat/i);
+    await expect(this.body).toContainText(/sobrenome|obrigat/i);
   }
 
   async expectDocumentAlert() {
-    await expect(this.page.locator('body')).toContainText(/documento|cpf|obrigat/i);
+    await expect(this.body).toContainText(/documento|cpf|obrigat/i);
   }
 
   async expectPhoneAlert() {
-    await expect(this.page.locator('body')).toContainText(/telefone|phone|obrigat|celular/i);
+    await expect(this.body).toContainText(/telefone|phone|obrigat|celular/i);
   }
 
   async fillGuestProfile(user) {

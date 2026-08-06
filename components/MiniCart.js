@@ -1,4 +1,5 @@
 import { ExecutionSafety } from '../helpers/ExecutionSafety.js';
+import { CookieConsent } from './CookieConsent.js';
 
 /**
  * Mini cart — CartSidebar (data-testid="fs-cart-sidebar").
@@ -10,6 +11,7 @@ export class MiniCart {
   constructor(page) {
     this.page = page;
     this.safety = new ExecutionSafety(page);
+    this.cookies = new CookieConsent(page);
     this.root = page.getByTestId('fs-cart-sidebar');
     this.header = this.root.locator('[data-fs-slide-over-header], header').first();
     this.title = this.header.getByText(/Meu Carrinho/i);
@@ -53,17 +55,14 @@ export class MiniCart {
   }
 
   async incrementQuantity() {
-    this.safety.assertQaMutationAllowed('aumentar quantidade no carrinho');
     await this.incrementButton.click();
   }
 
   async decrementQuantity() {
-    this.safety.assertQaMutationAllowed('diminuir quantidade no carrinho');
     await this.decrementButton.click();
   }
 
   async removeItem() {
-    this.safety.assertQaMutationAllowed('remover item do carrinho');
     await this.removeButton.click();
   }
 
@@ -72,8 +71,7 @@ export class MiniCart {
   }
 
   async goToCheckout() {
-    this.safety.assertQaMutationAllowed('ir do minicarrinho para o checkout');
-    await this.safety.installOrderCreationGuard();
+    await this.cookies.acceptIfVisible();
     await this.checkoutButton.click();
     await this.safety.waitForCheckoutDestination(['cart']);
   }

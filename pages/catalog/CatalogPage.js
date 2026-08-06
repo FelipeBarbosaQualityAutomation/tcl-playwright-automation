@@ -96,6 +96,13 @@ export class CatalogPage extends BasePage {
     await expect(this.page).toHaveURL((url) => url.pathname === expected.pathname);
   }
 
+  async productHrefs() {
+    const hrefs = await this.productCards
+      .locator('a[href*="/p"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href')).filter(Boolean));
+    return [...new Set(hrefs)];
+  }
+
   async hrefSignature() {
     return this.productCards.locator('a[href*="/p"]').evaluateAll((links) =>
       links
@@ -128,7 +135,6 @@ export class CatalogPage extends BasePage {
   }
 
   async selectFilter(value) {
-    this.safety.assertQaMutationAllowed(`aplicar o filtro "${value}"`);
     await this.cookies.acceptIfVisible();
     if (await this.filtersButton.isVisible()) await this.filtersButton.click();
     await expect(this.filtersPanel).toBeVisible({ timeout: 15_000 });
@@ -154,7 +160,6 @@ export class CatalogPage extends BasePage {
   }
 
   async selectFirstAvailableFilter(groupName = 'Marca') {
-    this.safety.assertQaMutationAllowed('aplicar o primeiro filtro disponível');
     await this.cookies.acceptIfVisible();
     if (await this.filtersButton.isVisible()) await this.filtersButton.click();
     await expect(this.filtersPanel).toBeVisible({ timeout: 15_000 });
@@ -198,7 +203,6 @@ export class CatalogPage extends BasePage {
   }
 
   async selectOrderBy(label) {
-    this.safety.assertQaMutationAllowed(`ordenar catálogo por "${label}"`);
     await this.cookies.acceptIfVisible();
     const previousSignature = await this.hrefSignature();
     await this.sortSelect.selectOption({ label });
@@ -207,7 +211,6 @@ export class CatalogPage extends BasePage {
   }
 
   async selectOrderByValue(value) {
-    this.safety.assertQaMutationAllowed(`ordenar catálogo por "${value}"`);
     await this.cookies.acceptIfVisible();
     const previousSignature = await this.hrefSignature();
     await this.sortSelect.selectOption(value);
@@ -220,7 +223,6 @@ export class CatalogPage extends BasePage {
   }
 
   async loadMoreProducts() {
-    this.safety.assertQaMutationAllowed('carregar a próxima página do catálogo');
     await this.cookies.acceptIfVisible();
     const before = await this.productCards.count();
     await expect(this.loadMore).toBeVisible();
@@ -236,7 +238,6 @@ export class CatalogPage extends BasePage {
   }
 
   async addFirstProductToCart() {
-    this.safety.assertQaMutationAllowed('adicionar produto ao carrinho pela vitrine');
     await this.cookies.acceptIfVisible();
     const card = this.productCards.filter({ has: this.page.getByTestId('buy-button') }).first();
     const buyButton = card.getByTestId('buy-button');
@@ -249,7 +250,6 @@ export class CatalogPage extends BasePage {
   }
 
   async searchWithNoResults(term = '__tcl_qa_sem_resultados_987654321__') {
-    this.safety.assertQaMutationAllowed('executar busca sem resultados');
     await this.goto(`/s?q=${encodeURIComponent(term)}`);
     await this.expectEmptyResults();
   }
