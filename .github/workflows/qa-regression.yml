@@ -36,7 +36,7 @@ jobs:
     name: QA regression (${{ matrix.project }})
     needs: quality
     runs-on: ubuntu-latest
-    container: mcr.microsoft.com/playwright:v1.50.0-noble
+    container: mcr.microsoft.com/playwright:v1.61.1-noble
     timeout-minutes: 30
     strategy:
       fail-fast: false

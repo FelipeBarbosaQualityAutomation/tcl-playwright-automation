@@ -6,6 +6,10 @@ import { getBaseURL, getEnvName } from './data/environments.js';
 const baseURL = getBaseURL();
 const envName = getEnvName();
 const isCI = Boolean(process.env.CI);
+const smokeProdTag = /@smoke-prod(?=\s|$)/;
+const fullQaTag = /@full-qa(?=\s|$)/;
+const smokeFiles = /smoke\/.*\.spec\.js$/;
+const checkoutFiles = /checkout\/.*\.spec\.js$/;
 
 export default defineConfig({
   testDir: './tests',
@@ -37,20 +41,24 @@ export default defineConfig({
     {
       name: 'desktop',
       testMatch: envName === 'prod' ? /$a/ : undefined,
-      testIgnore: /smoke\/.*\.spec\.js$/,
+      testIgnore: [smokeFiles, checkoutFiles],
+      grep: fullQaTag,
+      grepInvert: /@(checkout-qa|checkout|order|payment)(?=\s|$)/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } },
     },
     {
       name: 'mobile',
       testMatch: envName === 'prod' ? /$a/ : undefined,
-      testIgnore: /smoke\/.*\.spec\.js$/,
+      testIgnore: [smokeFiles, checkoutFiles],
+      grep: fullQaTag,
+      grepInvert: /@(checkout-qa|checkout|order|payment)(?=\s|$)/,
       use: { ...devices['Pixel 7'] },
     },
     {
       name: 'prod-smoke',
-      testMatch: envName === 'prod' ? /smoke\/.*\.spec\.js$/ : /$a/,
-      grep: /@smoke\b/,
-      grepInvert: /@(auth|account|checkout|order|write)\b/,
+      testMatch: envName === 'prod' ? smokeFiles : /$a/,
+      grep: smokeProdTag,
+      grepInvert: /@(full-qa|auth|account|cart|checkout|order|payment|write)(?=\s|$)/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } },
     },
   ],

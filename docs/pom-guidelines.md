@@ -11,5 +11,6 @@
   presente e confirme o estado final com `expect(locator).toBeHidden()`.
 - Exponha locators relevantes para assertions do teste, mas mantenha seletores e sequências de
   interação dentro do Page Object.
-- Page Objects não contêm dados de teste, regras de ambiente nem assertions sem relação com a
-  própria página.
+- Page Objects não contêm dados de teste nem escolhem o ambiente de execução. Ações mutantes devem
+  delegar sua autorização à política centralizada `ExecutionSafety`; assertions continuam limitadas
+  ao contrato da própria página.

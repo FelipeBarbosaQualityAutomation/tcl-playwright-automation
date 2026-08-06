@@ -1,13 +1,15 @@
 {
   "name": "tclbrasil.playwright-e2e",
   "version": "1.0.0",
-  "description": "Automação E2E Playwright (JavaScript) para TCL Brasil",
+  "description": "Automação E2E Playwright em JavaScript para TCL Brasil",
   "engines": {
     "node": ">=18.18"
   },
   "scripts": {
-    "test": "npx playwright test",
-    "test:smoke": "ENV=prod npx playwright test --project=prod-smoke",
+    "test": "npm run test:full-qa",
+    "test:full-qa": "ENV=qa npx playwright test --project=desktop --project=mobile --grep '@full-qa(?=\\s|$)'",
+    "test:smoke-prod": "ENV=prod npx playwright test --project=prod-smoke",
+    "test:smoke": "npm run test:smoke-prod",
     "test:headed": "npx playwright test --headed",
     "test:report": "npx playwright show-report",
     "lint": "eslint . --ext .js,.cjs",
@@ -27,11 +29,11 @@
     ]
   },
   "devDependencies": {
-    "@faker-js/faker": "^10.1.0",
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",
     "@eslint/js": "^9.33.0",
-    "@playwright/test": "^1.51.0",
+    "@faker-js/faker": "^10.1.0",
+    "@playwright/test": "^1.61.1",
     "commitizen": "^4.3.1",
     "cz-conventional-changelog": "^3.3.0",
     "dotenv": "^16.4.7",
