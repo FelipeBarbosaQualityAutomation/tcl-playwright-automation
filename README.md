@@ -144,7 +144,7 @@ pausas ou retries próprios.
 4. regressão contra QA;
 5. upload do relatório HTML **somente em falha**, com retenção de um dia.
 
-### Production Health Check
+### Production Health Check - Smoke
 
 `.github/workflows/production-smoke.yml` executa manualmente, por agenda, push e pull request. O
 projeto `prod-smoke` descobre somente `tests/smoke/**/*.spec.js`, exige `@smoke` e exclui tags de
