@@ -1,10 +1,11 @@
-// eslint.config.cjs
-const globals = require('globals');
+import playwright from 'eslint-plugin-playwright';
+import globals from 'globals';
 
-module.exports = [
+export default [
   {
     ignores: [
       'node_modules/**',
+      '_old_backup/**',
       'test-results/**',
       'playwright-report/**',
       'blob-report/**',
@@ -46,21 +47,8 @@ module.exports = [
     },
   },
   {
-    files: ['**/*.cjs'],
-    languageOptions: {
-      ecmaVersion: 'latest',
-      sourceType: 'commonjs',
-      globals: {
-        ...globals.node,
-        ...globals.es2021,
-      },
-    },
-  },
-  {
     files: ['tests/**/*.js'],
-    plugins: {
-      playwright: require('eslint-plugin-playwright'),
-    },
+    plugins: { playwright },
     rules: {
       'playwright/no-focused-test': 'error',
       'playwright/no-skipped-test': 'warn',

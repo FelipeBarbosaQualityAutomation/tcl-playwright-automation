@@ -12,13 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `BasePage` e política centralizada `ExecutionSafety` para ações mutantes e checkout
 - Page Objects JavaScript: `Header`, `CatalogPage`, `ProductPage` e `CheckoutPage`
 - Suítes `@smoke-prod` e `@full-qa` para catálogo, PLP e validação das travas de checkout
+- Jornada `@e2e` completa em QA e produção, com fechamento somente no QA
+- Relatório Allure consolidado a partir de quatro shards da regressão QA
+- Relatório Allure dedicado para a jornada prioritária de produção
 - Lint e formatação alinhados à base JavaScript
 
 ### Changed
 
 - PLP renomeada de `PlpPage` para `CatalogPage`, mantendo alias temporário de compatibilidade
-- Produção limitada a navegação pública/leitura; QA isolado por tag e origem
-- Checkout sem método de finalização, com allowlist de destino e bloqueio de transações
+- `BASE_URL` flexível para URLs oficiais e previews de workspace VTEX
+- Produção percorre o checkout e para antes da submissão; QA submete pedido sintético
+- Workflows com schedule, dispatch, URL dinâmica opcional e sharding no QA
 
 ### Added (previous work)
 

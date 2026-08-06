@@ -11,9 +11,11 @@ não havia pipeline de regressão QA e testes `@smoke` estavam fora de `tests/sm
 
 - `BasePage` e os Page Objects `Header`, `CatalogPage`, `ProductPage` e `CheckoutPage` foram
   estruturados em JavaScript com ES Modules.
-- as suítes agora usam `@smoke-prod` e `@full-qa`, com checkout excluído de ambas as jornadas;
-- origem, ambiente e destino do checkout são validados em runtime, e endpoints de pedido são
-  bloqueados;
+- as suítes usam `@smoke-prod`, `@full-qa` e `@e2e`, com checkout compartilhado e finalização
+  exclusiva do QA;
+- produção percorre a jornada até o pagamento sem clicar na submissão, enquanto QA fecha o pedido
+  sintético;
+- `BASE_URL` aceita workspaces e previews VTEX sem allowlist rígida de origem;
 - filtro e paginação passaram em QA desktop; filtro também passou em mobile;
 - a nova cobertura detectou MiniCart vazio após compra rápida e href duplicado na paginação mobile.
 
@@ -22,8 +24,9 @@ Detalhes reproduzíveis: [`docs/known-issues.md`](docs/known-issues.md).
 ## Corrigido nesta revisão
 
 - projetos QA desktop e mobile separados do smoke de produção;
-- bloqueio fail-fast contra combinações perigosas de ambiente e projeto;
-- pipeline QA com lint, formatação, matriz desktop/mobile e artefatos;
+- finalização do pedido centralizada em uma única condicional por `ENV`;
+- pipeline QA com lint, formatação, quatro shards e relatório Allure consolidado;
+- pipeline de produção priorizando smoke e E2E com relatório Allure próprio;
 - tags `@smoke` restritas ao diretório de smoke;
 - relatório HTML gerado removido do versionamento.
 
@@ -42,14 +45,14 @@ Detalhes reproduzíveis: [`docs/known-issues.md`](docs/known-issues.md).
 
 ### P1 — cobertura que entrega confiança
 
-1. Criar uma matriz de risco cobrindo busca, PLP, PDP, carrinho, cupom, estoque, frete, login e
-   checkout **somente em QA**, começando pelos fluxos de maior receita.
+1. Expandir a matriz de risco cobrindo busca, PLP, PDP, carrinho, cupom, estoque, frete, login e
+   checkout, mantendo casos destrutivos e incomuns concentrados em QA.
 2. Validar resultados e estado de negócio, não apenas visibilidade ou mudança de URL: SKU, preço,
    quantidade, total, mensagem de erro e persistência do carrinho.
 3. Cobrir APIs críticas com `APIRequestContext` para preparar/consultar massa e separar defeito de
    frontend de falha de backend.
 4. Evitar executar todos os fluxos em todos os viewports. Classificar testes por risco e manter um
-   conjunto mobile representativo para reduzir custo e flakiness.
+   conjunto mobile representativo para reduzir custo e flakiness, sem perder a jornada crítica.
 
 ### P2 — operação e governança
 
@@ -65,7 +68,7 @@ Detalhes reproduzíveis: [`docs/known-issues.md`](docs/known-issues.md).
 ## Critério de sucesso sugerido
 
 - 100% dos testes P0 executam em pull request no QA;
-- zero escrita, autenticação ou checkout no projeto de produção;
+- zero submissão de pedido no projeto de produção;
 - taxa de flakiness semanal menor que 2%, com toda recorrência triada;
 - falha informa ambiente, projeto, trace, screenshot/vídeo e estado de rede suficiente para diagnóstico;
 - nenhuma credencial, token ou dado pessoal em log, fixture ou artefato versionado.
