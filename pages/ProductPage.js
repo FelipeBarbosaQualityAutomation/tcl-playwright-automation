@@ -18,7 +18,10 @@ export class ProductPage {
 
     // --- 1. HERO & IDENTIFICAÇÃO DO PRODUTO ---
     this.title = page.getByRole('heading', { level: 1 });
-    this.priceContainer = page.getByTestId('price').first();
+    this.priceContainer = page
+      .getByTestId('price')
+      .or(page.getByText(/^R\$\s*[\d.]+,\d{2}/))
+      .first();
     this.buyButton = page
       .getByTestId('buy-button')
       .or(page.getByRole('button', { name: /^comprar$/i }))

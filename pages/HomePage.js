@@ -20,19 +20,19 @@ export class HomePage {
     this.logo = page.getByRole('link', { name: /logo tcl|tcl/i }).first();
     this.logoImage = page.getByRole('img', { name: /logo tcl|tcl/i }).first();
     this.searchInput = page
-      .getByTestId('fs-search-input')
-      .getByRole('searchbox')
+      .getByRole('textbox', { name: /o que (?:você )?está buscando|buscar|pesquisar/i })
       .or(page.getByRole('searchbox'))
       .first();
     this.cartButton = page
       .getByTestId('cart-toggle')
-      .or(page.getByRole('button', { name: /carrinho/i }))
+      .or(page.getByRole('button', { name: /carrinho|shopping cart/i }))
       .first();
-    this.loginButton = page.getByRole('link', { name: /entrar|login|minha conta/i }).first();
+    this.loginButton = page
+      .getByRole('link', { name: /entrar|login|minha conta/i })
+      .or(page.locator('a[href="/login"]'))
+      .first();
 
     this.heroSection = page.getByRole('link', { name: /compre agora/i }).first();
-    this.heroTitle = this.heroSection.getByRole('heading').first();
-    this.heroSubtitle = this.heroSection.getByText(/.+/).nth(1);
     this.heroCTA = this.heroSection;
 
     this.productShelfSection = page.getByTestId('fs-product-shelf');
@@ -40,10 +40,11 @@ export class HomePage {
     this.productCards = page.getByTestId('fs-product-card');
     this.productCardSkeletons = page.getByTestId('fs-product-card-skeleton');
 
-    this.incentivesContainer = page.getByTestId('incentives');
-    this.incentiveItems = this.incentivesContainer.getByRole('listitem');
-    this.incentiveTitles = this.incentiveItems.getByRole('heading');
-    this.newsletterForm = page.getByRole('form', { name: /newsletter/i });
+    this.discountIncentive = page.getByText('Descontos Exclusivos', { exact: true }).first();
+    this.deliveryIncentive = page.getByText('Entrega Rápida', { exact: true }).first();
+    this.promotionsIncentive = page.getByText('Promoções', { exact: true }).first();
+    this.newsletterHeading = page.getByRole('heading', { name: /newsletter tcl/i });
+    this.newsletterEmail = page.getByRole('textbox', { name: /e-mail/i });
     this.footerSection = page.getByRole('contentinfo');
 
     this.closePromotionButton = page

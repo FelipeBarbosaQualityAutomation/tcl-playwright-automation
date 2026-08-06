@@ -21,8 +21,21 @@ export async function revealLazyContent(page, locator, { timeout = 30_000 } = {}
     )
     .toBe(true);
 
-  await locator.first().scrollIntoViewIfNeeded();
-  await expect(locator.first()).toBeVisible({ timeout });
+  await expect
+    .poll(
+      async () => {
+        try {
+          const target = locator.first();
+          await target.scrollIntoViewIfNeeded();
+          return target.isVisible();
+        } catch {
+          // React pode substituir a shelf durante a hidratação; o próximo poll relocaliza o nó.
+          return false;
+        }
+      },
+      { timeout }
+    )
+    .toBe(true);
 }
 
 /**

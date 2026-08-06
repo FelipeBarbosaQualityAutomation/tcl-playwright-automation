@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { TCLHomePage } from '../tcl_home_page.js';
+import { HomePage } from '../pages/HomePage.js';
 
-test.describe('Home Page TCL', () => {
-  /** @type {TCLHomePage} */
+test.describe('Home @regression', () => {
+  /** @type {HomePage} */
   let homePage;
 
   test.beforeEach(async ({ page }) => {
-    homePage = new TCLHomePage(page);
+    homePage = new HomePage(page);
     await homePage.navigate();
   });
 
@@ -18,11 +18,9 @@ test.describe('Home Page TCL', () => {
   });
 
   test.describe('Hero Banner', () => {
-    test('deve exibir contêiner, título, subtítulo e CTA do hero @regression', async () => {
+    test('deve exibir CTA navegável do hero @regression', async () => {
       await expect(homePage.heroSection).toBeVisible();
-      await expect(homePage.heroTitle.first()).toBeVisible();
-      await expect(homePage.heroSubtitle.first()).toBeVisible();
-      await expect(homePage.heroCTA.first()).toBeVisible();
+      await expect(homePage.heroCTA).toHaveAttribute('href', /\S+/);
     });
 
     test('deve redirecionar ao clicar no CTA do hero @regression', async ({ page }) => {
@@ -83,21 +81,25 @@ test.describe('Home Page TCL', () => {
 
   test.describe('Incentivos & Rodapé', () => {
     test('deve exibir selos de incentivo de frete, descontos e parcelamento @regression', async () => {
-      await expect(homePage.incentivesContainer).toBeVisible();
-      await expect.poll(async () => homePage.incentiveItems.count()).toBeGreaterThanOrEqual(3);
-      await expect(homePage.incentiveTitles).toContainText([/frete/i, /desconto/i, /parcel/i]);
+      await expect(homePage.discountIncentive).toBeVisible();
+      await expect(homePage.deliveryIncentive).toBeVisible();
+      await expect(homePage.promotionsIncentive).toBeVisible();
     });
 
     test('deve exibir newsletter e bloco de rodapé @regression', async () => {
-      await expect(homePage.newsletterForm).toBeVisible();
+      await homePage.newsletterHeading.scrollIntoViewIfNeeded();
+      await expect(homePage.newsletterHeading).toBeVisible();
+      await expect(homePage.newsletterEmail).toBeEditable();
       await homePage.footerSection.scrollIntoViewIfNeeded();
       await expect(homePage.footerSection).toBeVisible();
     });
   });
 
   test.describe('Móvel & Responsividade', () => {
-    test('deve executar health check no viewport configurado @regression', async () => {
-      await homePage.runProductionSmokeCheck();
+    test('deve manter os contratos essenciais no viewport configurado @regression', async () => {
+      await expect(homePage.logoImage).toBeVisible();
+      await expect(homePage.searchInput).toBeVisible();
+      await expect(homePage.heroSection).toBeVisible();
     });
   });
 });

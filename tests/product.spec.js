@@ -1,16 +1,19 @@
 import { test, expect } from '@playwright/test';
 
 import { CartPage } from '../pages/CartPage.js';
+import { HomePage } from '../pages/HomePage.js';
 import { ProductPage } from '../pages/ProductPage.js';
 
-const productPath =
-  process.env.PRODUCT_01_URL ||
-  '/smart-tv-tcl-85-polegadas-qled-mini-led-4k-c8k-wifi-bluetooth-google-tv-288hz-vrr-hdr10-85c8k-32418/p';
-
 test.describe('PDP @regression', () => {
-  test('carrega produto, preço e contrato principal de catálogo', async ({ page }) => {
+  test('carrega produto disponível com preço', async ({ page }) => {
+    const home = new HomePage(page);
     const product = new ProductPage(page);
     const cart = new CartPage(page);
+
+    await home.navigate();
+    const { cards } = await home.waitForShelfReady();
+    const productUrl = await cards.first().getByRole('link').first().getAttribute('href');
+    expect(productUrl).toMatch(/\/p(?:[/?#]|$)/);
 
     const catalogResponsePromise = page.waitForResponse(
       (response) =>
@@ -18,7 +21,7 @@ test.describe('PDP @regression', () => {
         response.request().method() !== 'OPTIONS'
     );
 
-    await product.goto(productPath);
+    await product.goto(productUrl);
     const catalogResponse = await catalogResponsePromise;
 
     expect(catalogResponse.status()).toBe(200);
@@ -26,7 +29,7 @@ test.describe('PDP @regression', () => {
     await expect(product.priceContainer).toContainText(/R\$\s*[\d.]+,\d{2}/);
     expect(await product.getDisplayedPrice()).toMatch(/R\$\s*[\d.]+,\d{2}/);
 
-    // Garante que ambos os Page Objects do fluxo PDP -> carrinho são construídos sem efeitos colaterais.
+    // Construir objetos de página não deve executar navegação nem alterar o carrinho.
     expect(cart.page).toBe(page);
   });
 });
