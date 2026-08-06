@@ -23,7 +23,7 @@ checkout. A jornada para obrigatoriamente antes do clique final de pagamento.
 | Catálogo/PDP        | PLP, filtros, ordenação, paginação, estado vazio, MiniCart, título e preço |
 | PLP e comparação    | `CatalogPage` ativo; comparação disponível para evolução em QA             |
 | Carrinho e checkout | Jornada nos dois ambientes; fechamento somente em QA                       |
-| Login e conta       | Page Objects disponíveis; dependem de massa e credenciais controladas      |
+| Login e conta       | Senha, storage state, OTP, erros e cadastro com e-mail dinâmico em QA      |
 | Produção            | Home → busca → PDP → carrinho → checkout → pagamento                       |
 
 A navegação exploratória usada como referência também mapeou páginas institucionais, categorias,
@@ -44,6 +44,7 @@ fixtures/                    # massa estática não sensível
 helpers/                     # catálogo, sincronização e utilitários
 pages/
   BasePage.js
+  LoginPage.js
   home/
     HomePage.js
   catalog/
@@ -54,9 +55,11 @@ pages/
     CartPage.js
     CheckoutPage.js
   account/
-    LoginPage.js
+    LoginPage.js              # reexport compatível do POM principal
     MyAccountPage.js
 tests/
+  auth.setup.js
+  login-and-register.spec.js
   home/
     home.spec.js
   catalog/
@@ -185,6 +188,25 @@ Regressão completa em QA (`@full-qa`):
 ```bash
 npm run test:full-qa
 ```
+
+### Autenticação em QA
+
+O projeto `setup` autentica uma vez com `USER_EMAIL`/`USER_PASSWORD`, grava `.auth/user.json` e o
+projeto `desktop` reaproveita esse estado. O arquivo fica ignorado pelo Git e nunca deve ser
+versionado. Se as credenciais não estiverem configuradas, o setup cria um estado anônimo; cenários
+que dependem de credenciais, envio de OTP ou acesso ao inbox são ignorados individualmente.
+
+```bash
+ENV=qa USER_EMAIL=usuario-qa@example.com USER_PASSWORD='***' \
+  npx playwright test tests/login-and-register.spec.js --project=desktop
+```
+
+Para OTP, configure `OTP_TEST_EMAIL`. O cadastro completo usa um alias único derivado de
+`TEST_EMAIL_BASE` e exige uma caixa de teste consultável. `TEST_MAIL_API_URL` deve aceitar
+`GET ?recipient=<alias>` e retornar JSON com `code`, `otp`, `accessCode` ou texto contendo o código.
+Use `TEST_MAIL_API_TOKEN` quando a API exigir Bearer token. Ambientes com OTP fixo podem usar
+`REGISTRATION_OTP_CODE`. Esses valores pertencem aos GitHub Secrets da pipeline de QA; a pipeline de
+produção não os recebe.
 
 Projeto QA específico:
 

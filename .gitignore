@@ -10,6 +10,7 @@ blob-report/
 .playwright/
 playwright/.cache/
 reports/
+.auth/
 
 # Dados locais ou sensíveis de teste (use factories e variáveis de ambiente)
 fixtures/personalData.json

@@ -11,6 +11,9 @@ import { HomePage } from '../../pages/home/HomePage.js';
 
 test.describe('Jornada completa da loja @e2e @checkout', () => {
   test.describe.configure({ timeout: 240_000 });
+  // O projeto desktop pode reutilizar uma sessão autenticada. Esta jornada cobre
+  // deliberadamente o checkout visitante e não deve herdar esse storage state.
+  test.use({ storageState: { cookies: [], origins: [] } });
 
   test('Home → Busca → PDP → Carrinho → Checkout → Pagamento', async ({
     page,
